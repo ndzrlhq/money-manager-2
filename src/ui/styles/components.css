@@ -1,0 +1,1323 @@
+/* ============================================================================
+ * Money Manager 2 (Next-Gen) v1.5 — Neomorphic Component Styles
+ * Referensi Tunggal: doc/design-v1-5.md
+ * ============================================================================ */
+
+/* Layout Utama */
+.app-shell {
+  width: 100%;
+  max-width: var(--app-max-width);
+  margin: 0 auto;
+  padding: 16px 16px calc(116px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--touch-min);
+}
+
+.page-title {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-header {
+  margin: 4px 0 8px;
+  font-size: var(--text-section);
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.meta-text {
+  font-size: var(--text-meta);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+/* Permukaan Kartu Neomorphic */
+.neo-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--neo-raised);
+  padding: 16px;
+}
+
+.neo-hero {
+  background: var(--bg-surface);
+  border-radius: var(--radius-hero);
+  box-shadow: var(--neo-raised);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hero-balance {
+  margin: 4px 0 0;
+  font-size: var(--text-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+
+.hero-mini-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.neo-mini-panel {
+  background: var(--bg-surface);
+  border-radius: 16px;
+  box-shadow: var(--neo-inset-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mini-amount {
+  font-size: var(--text-section);
+  font-weight: 700;
+}
+
+/* Theme Switcher (Inset Pill Track + Raised Circular Thumb) */
+.theme-switch {
+  position: relative;
+  width: 56px;
+  height: 32px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  box-shadow: var(--neo-inset-sm);
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.theme-switch::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+.theme-switch-thumb {
+  position: absolute;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bg-surface-alt);
+  box-shadow: var(--neo-raised-sm);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  transition: transform 0.22s ease;
+}
+
+[data-theme='dark'] .theme-switch-thumb {
+  transform: translateX(24px);
+}
+
+/* Tombol & Quick-Pick */
+.neo-btn {
+  min-height: var(--touch-min);
+  padding: 0 18px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  box-shadow: var(--neo-raised-sm);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: box-shadow 0.14s ease, transform 0.14s ease;
+}
+
+.neo-btn:active {
+  box-shadow: var(--neo-inset-sm);
+  transform: scale(0.98);
+}
+
+.neo-btn-amber {
+  background: var(--brand-amber);
+  color: var(--brand-amber-dark);
+  box-shadow: var(--neo-raised-sm), 0 4px 12px var(--brand-amber-glow);
+}
+
+.neo-btn-amber:active {
+  box-shadow: inset 2px 2px 6px rgba(24, 32, 29, 0.25), 0 2px 10px var(--brand-amber-glow);
+}
+
+.neo-btn-icon {
+  width: var(--touch-min);
+  height: var(--touch-min);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-squircle);
+  background: var(--bg-surface);
+  box-shadow: var(--neo-raised-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  transition: box-shadow 0.14s ease, color 0.14s ease;
+}
+
+.neo-btn-icon.is-active,
+.neo-btn-icon:active {
+  box-shadow: var(--neo-inset-sm);
+  color: var(--nav-active-accent);
+}
+
+/* Input Field Cekung (--neo-inset) */
+.neo-input {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 10px 14px;
+  border: none;
+  outline: none;
+  border-radius: var(--radius-input);
+  background: var(--bg-surface);
+  box-shadow: var(--neo-inset);
+  color: var(--text-primary);
+  font-size: 0.9375rem;
+}
+
+.neo-input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.85;
+}
+
+/* Multi-Select Filter Chips */
+.chip-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 6px 2px 10px;
+  scrollbar-width: none;
+}
+
+.chip-row::-webkit-scrollbar {
+  display: none;
+}
+
+.neo-chip {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  box-shadow: var(--neo-raised-sm);
+  color: var(--text-secondary);
+  font-size: var(--text-meta);
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: box-shadow 0.15s ease, color 0.15s ease;
+}
+
+.neo-chip.active {
+  box-shadow: var(--neo-inset-sm);
+  color: var(--nav-active-accent);
+}
+
+/* Progress Track Cekung */
+.neo-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  box-shadow: var(--neo-inset-sm);
+  overflow: hidden;
+}
+
+.neo-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--brand-forest);
+  transition: width 0.25s ease;
+}
+
+[data-theme='dark'] .neo-progress-fill {
+  background: var(--brand-amber);
+}
+
+.neo-progress-fill.is-danger {
+  background: var(--expense-text);
+}
+
+/* Transaction Row & Squircle Icon */
+.tx-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tx-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  cursor: pointer;
+}
+
+.squircle-icon {
+  flex: 0 0 var(--touch-min);
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border-radius: var(--radius-squircle);
+  background: var(--bg-surface);
+  box-shadow: var(--neo-raised-sm);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+}
+
+.tx-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.tx-title {
+  font-size: var(--text-section);
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tx-right {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.tx-amount {
+  font-size: var(--text-section);
+  font-weight: 700;
+}
+
+.amount-income {
+  color: var(--income-text);
+}
+
+.amount-expense {
+  color: var(--expense-text);
+}
+
+.amount-transfer {
+  color: var(--transfer-text);
+}
+
+/* Badge Indikator Sync & Konflik */
+.sync-badge {
+  position: relative;
+}
+
+.badge-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--expense-text);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+}
+
+.conflict-banner {
+  background: var(--bg-surface);
+  border-radius: 16px;
+  box-shadow: var(--neo-raised-sm);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-left: 4px solid var(--brand-amber);
+}
+
+/* ============================================================================
+ * 5-Slot Neomorphic Floating Dock + Right FAB (48px x 48px)
+ * ============================================================================ */
+.floating-dock-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--dock-bottom-gap);
+  z-index: var(--z-dock);
+  display: flex;
+  justify-content: center;
+  padding: 0 14px;
+  pointer-events: none;
+}
+
+.floating-dock {
+  pointer-events: auto;
+  width: 100%;
+  max-width: calc(var(--app-max-width) - 20px);
+  height: var(--dock-height);
+  padding: 8px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  box-shadow: var(--neo-raised);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.dock-tab {
+  min-width: var(--touch-min);
+  height: var(--fab-size);
+  padding: 0 12px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: box-shadow 0.18s ease, color 0.18s ease, padding 0.18s ease;
+}
+
+.dock-tab .dock-label {
+  display: none;
+  white-space: nowrap;
+}
+
+.dock-tab.active {
+  background: var(--bg-surface);
+  box-shadow: var(--neo-inset-sm);
+  color: var(--nav-active-accent);
+  padding: 0 16px;
+}
+
+.dock-tab.active .dock-label {
+  display: inline;
+}
+
+.dock-tab svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.dock-fab {
+  flex: 0 0 var(--fab-size);
+  width: var(--fab-size);
+  height: var(--fab-size);
+  border: none;
+  border-radius: 50%;
+  background: var(--brand-amber);
+  color: var(--brand-amber-dark);
+  box-shadow: var(--neo-raised-sm), 0 0 14px var(--brand-amber-glow);
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dock-fab svg {
+  width: 24px;
+  height: 24px;
+  transition: transform 0.2s ease;
+}
+
+.dock-fab.is-open svg {
+  transform: rotate(45deg);
+}
+
+.dock-fab:active {
+  box-shadow: inset 2px 2px 6px rgba(24, 32, 29, 0.22), 0 0 18px var(--brand-amber-glow);
+}
+
+/* Speed Dial (label di kiri ikon agar tidak terpotong tepi kanan) */
+.speed-dial-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-speed-dial-backdrop);
+  background: var(--overlay-backdrop);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.speed-dial-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.speed-dial-menu {
+  position: fixed;
+  z-index: var(--z-speed-dial);
+  bottom: calc(var(--dock-bottom-gap) + var(--dock-height) + 14px);
+  right: max(22px, calc(50% - var(--app-max-width) / 2 + 24px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.speed-dial-menu.is-open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.speed-dial-item {
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.speed-dial-label {
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  box-shadow: var(--neo-raised-sm);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.speed-dial-circle {
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border-radius: 50%;
+  background: var(--bg-surface);
+  box-shadow: var(--neo-raised-sm);
+  color: var(--text-primary);
+  display: grid;
+  place-items: center;
+}
+
+/* Modal & Kartu Konfirmasi Konflik */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: var(--overlay-backdrop);
+  backdrop-filter: blur(3px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 440px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--bg-surface);
+  border-radius: var(--radius-hero);
+  box-shadow: var(--neo-raised);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.conflict-compare {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.conflict-option {
+  background: var(--bg-surface);
+  border-radius: 16px;
+  box-shadow: var(--neo-inset-sm);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ============================================================================
+ * Spending Heatmap & Kalender Terpadu (Grid 7 Kolom)
+ * ============================================================================ */
+.heatmap-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.heatmap-cell {
+  aspect-ratio: 1;
+  min-height: 36px;
+  border: none;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  box-shadow: var(--neo-raised-sm);
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 0;
+}
+
+.heatmap-cell.is-empty {
+  box-shadow: none;
+  background: transparent;
+  cursor: default;
+}
+
+.heatmap-cell.level-1 {
+  background: var(--heatmap-1);
+}
+
+.heatmap-cell.level-2 {
+  background: var(--heatmap-2);
+}
+
+.heatmap-cell.level-3 {
+  background: var(--heatmap-3);
+  color: #ffffff;
+}
+
+.heatmap-cell.level-4 {
+  background: var(--heatmap-4);
+  color: #ffffff;
+}
+
+.heatmap-cell.is-today {
+  outline: 2px solid var(--nav-active-accent);
+  outline-offset: -2px;
+}
+
+.cal-dot-row {
+  display: flex;
+  gap: 3px;
+  margin-top: 2px;
+}
+
+.cal-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+.cal-dot.bill {
+  background: var(--expense-text);
+}
+
+.cal-dot.maint {
+  background: var(--brand-amber);
+}
+
+/* ============================================================================
+ * Scrollbar, Number Input, Custom Select, Date Picker, Feedback & Detail Modal
+ * ============================================================================ */
+
+/* Custom Scrollbar menyatu dengan tema Light / Dark */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--shadow-dark) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--shadow-dark);
+  border-radius: var(--radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
+}
+
+/* Hilangkan spinner bawaan browser pada input number / nominal */
+input[type='number'].neo-input {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+input[type='number'].neo-input::-webkit-inner-spin-button,
+input[type='number'].neo-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Hidden native input/select untuk menjaga FormData & validasi HTML5 */
+.neo-native-hidden {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  margin: 0;
+}
+
+/* Custom Neomorphic Dropdown Select */
+.neo-select-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.neo-select-wrap.is-inline {
+  width: auto;
+  min-width: 150px;
+}
+
+.neo-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow 0.15s ease, color 0.15s ease;
+}
+
+.neo-select-trigger.is-open {
+  box-shadow: var(--neo-inset-sm);
+}
+
+.neo-select-value {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.neo-select-value.is-placeholder {
+  color: var(--text-secondary);
+  opacity: 0.85;
+}
+
+.neo-select-chevron {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  transition: transform 0.18s ease;
+}
+
+.neo-select-trigger.is-open .neo-select-chevron {
+  transform: rotate(180deg);
+  color: var(--nav-active-accent);
+}
+
+.neo-select-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  min-width: 100%;
+  max-height: 230px;
+  overflow-y: auto;
+  z-index: 120;
+  background: var(--bg-surface);
+  border-radius: var(--radius-input);
+  box-shadow: var(--neo-raised);
+  padding: 6px;
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.neo-select-menu.is-open {
+  display: flex;
+}
+
+.neo-select-option {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: background-color 0.12s ease, box-shadow 0.12s ease, color 0.12s ease;
+}
+
+.neo-select-option:hover {
+  background: var(--bg-surface-alt);
+}
+
+.neo-select-option.is-selected {
+  background: var(--bg-surface);
+  box-shadow: var(--neo-inset-sm);
+  color: var(--nav-active-accent);
+  font-weight: 600;
+}
+
+/* Custom Neomorphic Date Picker */
+.neo-date-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.neo-date-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.neo-date-trigger.is-open {
+  box-shadow: var(--neo-inset-sm);
+}
+
+.neo-date-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  min-width: 268px;
+  z-index: 125;
+  background: var(--bg-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--neo-raised);
+  padding: 14px;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.neo-date-popover.is-open {
+  display: flex;
+}
+
+.neo-date-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.neo-date-month-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.neo-date-nav-btn {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  box-shadow: var(--neo-raised-sm);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+}
+
+.neo-date-nav-btn:active {
+  box-shadow: var(--neo-inset-sm);
+}
+
+.neo-date-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.neo-date-cell {
+  aspect-ratio: 1;
+  min-height: 32px;
+  border: none;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  box-shadow: var(--neo-raised-sm);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.neo-date-cell.is-empty {
+  background: transparent;
+  box-shadow: none;
+  cursor: default;
+}
+
+.neo-date-cell.is-today {
+  outline: 2px solid var(--nav-active-accent);
+  outline-offset: -2px;
+}
+
+.neo-date-cell.is-selected {
+  background: var(--brand-amber);
+  color: var(--brand-amber-dark);
+  box-shadow: var(--neo-raised-sm), 0 2px 8px var(--brand-amber-glow);
+}
+
+.neo-date-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.neo-date-footer-btn {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 0.75rem;
+}
+
+/* Inline Feedback & Toast Notification */
+.neo-feedback {
+  border-radius: 14px;
+  background: var(--bg-surface);
+  box-shadow: var(--neo-inset-sm);
+  padding: 10px 12px;
+  font-size: var(--text-meta);
+  font-weight: 600;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.neo-feedback:empty {
+  display: none;
+}
+
+.neo-feedback.is-error {
+  color: var(--expense-text);
+  border-left: 3px solid var(--expense-text);
+}
+
+.neo-feedback.is-warning {
+  color: var(--brand-amber-dark);
+  border-left: 3px solid var(--brand-amber);
+}
+
+[data-theme='dark'] .neo-feedback.is-warning {
+  color: var(--brand-amber);
+}
+
+.neo-toast-container {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-toast);
+  width: calc(100% - 32px);
+  max-width: calc(var(--app-max-width) - 16px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.neo-toast {
+  pointer-events: auto;
+  background: var(--bg-surface);
+  border-radius: var(--radius-input);
+  box-shadow: var(--neo-raised);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  border-left: 4px solid var(--nav-active-accent);
+  animation: neoToastIn 0.2s ease;
+}
+
+.neo-toast.is-success {
+  border-left-color: var(--income-text);
+}
+
+.neo-toast.is-error {
+  border-left-color: var(--expense-text);
+}
+
+.neo-toast.is-warning {
+  border-left-color: var(--brand-amber);
+}
+
+.neo-toast.is-leaving {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+@keyframes neoToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Transaction Detail Modal */
+.tx-detail-hero {
+  background: var(--bg-surface);
+  border-radius: 16px;
+  box-shadow: var(--neo-inset-sm);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.tx-detail-amount {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.tx-detail-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  box-shadow: var(--neo-raised-sm);
+  font-size: var(--text-meta);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.tx-detail-list {
+  background: var(--bg-surface);
+  border-radius: 16px;
+  box-shadow: var(--neo-inset-sm);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tx-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 0.85rem;
+}
+
+.tx-detail-label {
+  color: var(--text-secondary);
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.tx-detail-val {
+  color: var(--text-primary);
+  font-weight: 600;
+  text-align: right;
+  word-break: break-word;
+}
+
+.neo-btn-danger {
+  color: var(--expense-text);
+}
+
+/* Batch 2: Searchable Dropdown, Sub-Category Accent, DateTime & Bill Checklist */
+.neo-select-search-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg-surface);
+  padding: 2px 2px 6px;
+}
+
+.neo-select-search {
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 0.8125rem;
+}
+
+.neo-select-option.is-sub {
+  padding-left: 24px;
+  border-left: 2px solid var(--shadow-dark);
+  margin-left: 6px;
+  width: calc(100% - 6px);
+}
+
+.neo-cat-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-alt);
+  box-shadow: var(--neo-raised-sm);
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.neo-cat-badge.is-main {
+  color: var(--nav-active-accent);
+}
+
+.neo-datetime-time-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  box-shadow: var(--neo-inset-sm);
+}
+
+.neo-time-inputs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.neo-time-box {
+  width: 46px;
+  min-height: 34px;
+  padding: 4px 6px;
+  text-align: center;
+  border: none;
+  outline: none;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  box-shadow: var(--neo-raised-sm);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.neo-bill-checklist {
+  max-height: 210px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--radius-input);
+  background: var(--bg-surface);
+  box-shadow: var(--neo-inset-sm);
+}
+
+.neo-bill-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  box-shadow: var(--neo-raised-sm);
+  cursor: pointer;
+}
+
+.neo-bill-item input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--nav-active-accent);
+  flex-shrink: 0;
+}
+
+/* Batch 3: Unified Accordion Card & 3-Layer Budget Tree */
+.neo-accordion-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--neo-raised);
+  overflow: hidden;
+  border: 1px solid transparent;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.neo-accordion-card.is-hero {
+  border-radius: var(--radius-hero);
+}
+
+.neo-accordion-card.is-expanded {
+  border-color: color-mix(in srgb, var(--nav-active-accent) 28%, transparent);
+}
+
+.neo-accordion-header {
+  padding: 16px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: background-color 0.18s ease;
+}
+
+.neo-accordion-card.is-hero .neo-accordion-header {
+  padding: 20px;
+  gap: 16px;
+}
+
+.neo-accordion-card.is-expanded > .neo-accordion-header {
+  background: var(--bg-surface-alt);
+}
+
+.neo-accordion-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.neo-accordion-card.is-expanded .neo-accordion-chevron {
+  transform: rotate(180deg);
+  color: var(--nav-active-accent);
+}
+
+.neo-accordion-body {
+  padding: 14px 16px 16px;
+  border-top: 1px solid color-mix(in srgb, var(--shadow-dark) 45%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.neo-account-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.neo-account-logo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: #ffffff;
+  padding: 4px;
+  box-shadow: var(--neo-raised-sm);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.budget-tree-item {
+  background: var(--bg-surface);
+  border-radius: 16px;
+  box-shadow: var(--neo-inset-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.budget-tree-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.budget-tree-children {
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--shadow-dark) 40%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.budget-sub-item {
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--bg-surface-alt);
+  border-left: 3px solid var(--nav-active-accent);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

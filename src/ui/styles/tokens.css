@@ -1,0 +1,140 @@
+/* ============================================================================
+ * Money Manager 2 (Next-Gen) v1.5 — Design System Tokens
+ * Referensi Tunggal: doc/design-v1-5.md
+ * Dual Theme: Light (Warm Soft Clay) & Dark (Deep Forest Slate)
+ * ============================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  /* Surface & Text — Light Theme (Warm Soft Clay) */
+  --bg-app: #E8ECF0;
+  --bg-surface: #E8ECF0;
+  --bg-surface-alt: #EFF2F5;
+  --text-primary: #1E2B26;
+  --text-secondary: #5F6F69;
+  --shadow-light: #FFFFFF;
+  --shadow-dark: #C3CCD4;
+
+  /* Neomorphic Shadows — Light */
+  --neo-raised: 6px 6px 14px #C3CCD4, -6px -6px 14px #FFFFFF;
+  --neo-raised-sm: 3px 3px 7px #C3CCD4, -3px -3px 7px #FFFFFF;
+  --neo-inset: inset 4px 4px 8px #C3CCD4, inset -4px -4px 8px #FFFFFF;
+  --neo-inset-sm: inset 2px 2px 5px #C3CCD4, inset -2px -2px 5px #FFFFFF;
+
+  /* Aksen tab aktif (mengikuti design-v1-5.md Bagian 4) */
+  --nav-active-accent: var(--brand-forest);
+  --overlay-backdrop: rgba(30, 43, 38, 0.35);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  /* Surface & Text — Dark Theme (Deep Forest Slate) */
+  --bg-app: #18201D;
+  --bg-surface: #18201D;
+  --bg-surface-alt: #1E2824;
+  --text-primary: #E6ECE9;
+  --text-secondary: #8FA09A;
+  --shadow-light: #232F2B;
+  --shadow-dark: #0E1311;
+
+  /* Neomorphic Shadows — Dark */
+  --neo-raised: 6px 6px 14px #0E1311, -6px -6px 14px #232F2B;
+  --neo-raised-sm: 3px 3px 7px #0E1311, -3px -3px 7px #232F2B;
+  --neo-inset: inset 4px 4px 8px #0E1311, inset -4px -4px 8px #232F2B;
+  --neo-inset-sm: inset 2px 2px 5px #0E1311, inset -2px -2px 5px #232F2B;
+
+  /* Aksen tab aktif (mengikuti design-v1-5.md Bagian 4) */
+  --nav-active-accent: var(--brand-amber);
+  --overlay-backdrop: rgba(14, 19, 17, 0.65);
+}
+
+:root {
+  /* Brand & Semantic Accents (Berlaku di Kedua Tema) */
+  --brand-forest: #165A43;
+  --brand-amber: #F4C44E;
+  --brand-amber-dark: #18201D;
+  --brand-amber-glow: rgba(244, 196, 78, 0.35);
+
+  --income-text: #1B9E68;
+  --expense-text: #D9534F;
+  --transfer-text: #3B82F6;
+
+  /* Gradasi Spending Heatmap (Kalender Belanja) */
+  --heatmap-0: transparent;
+  --heatmap-1: rgba(217, 83, 79, 0.2);
+  --heatmap-2: rgba(217, 83, 79, 0.45);
+  --heatmap-3: rgba(217, 83, 79, 0.72);
+  --heatmap-4: rgba(217, 83, 79, 1);
+
+  /* Tipografi */
+  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --text-display: 2rem;      /* 32px — Display Balance */
+  --text-title: 1.375rem;    /* 22px — Page Title */
+  --text-section: 0.9375rem; /* 15px — Section Header / Card Title / Amount List */
+  --text-meta: 0.75rem;      /* 12px — Caption / Meta */
+
+  /* Radii & Spacing */
+  --radius-hero: 24px;
+  --radius-card: 20px;
+  --radius-squircle: 14px;
+  --radius-input: 14px;
+  --radius-pill: 999px;
+
+  --touch-min: 44px;
+  --fab-size: 48px;
+  --dock-height: 68px;
+  --dock-bottom-gap: 16px;
+  --app-max-width: 480px;
+
+  /* Z-Index Layers */
+  --z-base: 1;
+  --z-dock: 40;
+  --z-speed-dial-backdrop: 50;
+  --z-speed-dial: 60;
+  --z-modal: 100;
+  --z-toast: 150;
+}
+
+/* Base Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+body {
+  padding-bottom: calc(var(--dock-height) + var(--dock-bottom-gap) + 28px);
+}
+
+/* Tabular Numbers wajib untuk seluruh nominal, tanggal, jam, dan persentase */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
