@@ -42,6 +42,7 @@ let showSaldoDetail = false;
 let showBudgetDetail = false;
 let showScheduleDetail = false;
 let showCalDetail = false;
+let showLedPanel = false;
 
 export function resetBerandaPrivacy() {
   hideBalance = true;
@@ -182,6 +183,8 @@ export async function renderBerandaPage(
     onOpenTx,
     onQuickAddDate,
     onOpenAccount,
+    isSyncing = false,
+    onOpenAccountSettings,
   } = {}
 ) {
   const [
@@ -480,19 +483,49 @@ export async function renderBerandaPage(
           <div data-role="live-clock" class="tabular-nums" style="font-size:1.05rem; font-weight:700; margin-top:4px; color:var(--text-primary);">${clock.timeStr}</div>
           <div data-role="live-date" class="meta-text">${escapeHtml(clock.dateStr)}</div>
         </div>
-        <div class="header-actions">
-          <button type="button" class="neo-btn-icon sync-badge" data-role="sync" aria-label="Sinkronisasi">
-            ${uiIcon('sync', 18)}
-            ${
-              outboxCount + pendingConflicts.length > 0
-                ? `<span class="badge-dot tabular-nums">${outboxCount + pendingConflicts.length}</span>`
-                : ''
-            }
-          </button>
+        <div class="header-actions-col">
+          <div class="header-actions-row">
+            <button type="button" class="neo-btn-icon ${hideBalance && hideBudget ? 'is-active' : ''}" data-role="toggle-global-eye" aria-label="Sembunyikan Semua Nominal">
+              ${uiIcon(hideBalance && hideBudget ? 'eyeOff' : 'eye', 18)}
+            </button>
+            <button type="button" class="neo-btn-icon" data-role="open-account-settings" aria-label="Pengaturan Akun">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"></path></svg>
+            </button>
+            <button type="button" class="led-btn sync-badge ${showLedPanel ? 'is-active' : ''}" data-role="toggle-led-panel" aria-label="Status Sinkronisasi">
+              <span class="led-dot ${!navigator.onLine ? 'is-error' : outboxCount + pendingConflicts.length > 0 ? 'is-warning' : ''}"></span>
+              ${
+                outboxCount + pendingConflicts.length > 0
+                  ? `<span class="badge-dot tabular-nums">${outboxCount + pendingConflicts.length}</span>`
+                  : ''
+              }
+            </button>
+          </div>
           <button type="button" class="theme-switch" data-role="theme" aria-label="Ganti Tema">
             <span class="theme-switch-thumb">${uiIcon(theme === 'dark' ? 'moon' : 'sun', 14)}</span>
           </button>
         </div>
+      </header>
+
+      ${
+        showLedPanel
+          ? `
+        <section class="neo-card led-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <strong style="font-size:0.9rem;">Status Sync &amp; Antrean</strong>
+              <div class="meta-text tabular-nums">
+                ${navigator.onLine ? 'Online' : 'Offline'} • ${outboxCount} outbox • ${pendingConflicts.length} konflik
+              </div>
+            </div>
+            <button type="button" class="neo-btn neo-btn-amber" data-role="sync" style="min-height:36px; padding:0 14px;" ${isSyncing ? 'disabled' : ''}>
+              <span class="${isSyncing ? 'is-spinning' : ''}" style="display:inline-flex;">${uiIcon('sync', 15)}</span>
+              ${isSyncing ? 'Sync...' : 'Refresh'}
+            </button>
+          </div>
+        </section>
+      `
+          : ''
+      }
       </header>
 
       ${
@@ -1005,11 +1038,26 @@ export async function renderBerandaPage(
       onOpenConflict,
       onOpenTx,
       onQuickAddDate,
-      onOpenAccount
+      onOpenAccount,
+      isSyncing,
+      onOpenAccountSettings,
     });
 
   container.querySelector('[data-role="theme"]')?.addEventListener('click', () => {
     if (onToggleTheme) onToggleTheme();
+  });
+  container.querySelector('[data-role="toggle-global-eye"]')?.addEventListener('click', () => {
+    const nextHidden = !(hideBalance && hideBudget);
+    hideBalance = nextHidden;
+    hideBudget = nextHidden;
+    rerender();
+  });
+  container.querySelector('[data-role="open-account-settings"]')?.addEventListener('click', () => {
+    if (onOpenAccountSettings) onOpenAccountSettings();
+  });
+  container.querySelector('[data-role="toggle-led-panel"]')?.addEventListener('click', () => {
+    showLedPanel = !showLedPanel;
+    rerender();
   });
   container.querySelector('[data-role="sync"]')?.addEventListener('click', () => {
     if (onManualSync) onManualSync();

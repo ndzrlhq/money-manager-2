@@ -1323,3 +1323,73 @@ input[type='number'].neo-input::-webkit-outer-spin-button {
   flex-direction: column;
   gap: 6px;
 }
+
+/* Fase 2: Header Kanan 2 Baris, Indikator LED & Panel Outbox */
+.header-actions-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.header-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.led-btn {
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border: none;
+  border-radius: var(--radius-squircle);
+  background: var(--bg-surface);
+  box-shadow: var(--neo-raised-sm);
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+}
+
+.led-btn.is-active,
+.led-btn:active {
+  box-shadow: var(--neo-inset-sm);
+}
+
+.led-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--income-text);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--income-text) 65%, transparent);
+}
+
+.led-dot.is-warning {
+  background: var(--brand-amber);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--brand-amber) 75%, transparent);
+}
+
+.led-dot.is-error {
+  background: var(--expense-text);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--expense-text) 75%, transparent);
+}
+
+.led-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+@keyframes neoSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.is-spinning {
+  animation: neoSpin 0.9s linear infinite;
+}

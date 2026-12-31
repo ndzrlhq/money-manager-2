@@ -154,12 +154,6 @@ export async function renderLainnyaPage(
       { id: 'simulasi', icon: uiIcon('calc', 18), title: 'Simulasi Cicilan / KPR', desc: 'Kalkulator Flat & Anuitas + evaluasi budget' },
       { id: 'groceries', icon: uiIcon('cart', 18), title: 'Groceries', desc: 'Daftar belanja dinamis & Checkout otomatis' },
       { id: 'links', icon: uiIcon('link', 18), title: 'Link Penting', desc: 'Direktori tautan dokumen keluarga' },
-      {
-        id: 'sync',
-        icon: uiIcon('cloud', 18),
-        title: 'Akun, Sync & Konflik',
-        desc: (user ? user.email : 'Belum login') + ' • ' + outboxCount + ' antrean • ' + pendingConflicts.length + ' konflik',
-      },
     ];
 
     container.innerHTML =

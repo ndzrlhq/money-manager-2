@@ -14,6 +14,8 @@ import { renderTransaksiPage } from './ui/pages/transaksiPage.js';
 import { renderBudgetPage } from './ui/pages/budgetPage.js';
 import { renderLainnyaPage } from './ui/pages/lainnyaPage.js';
 import { renderAccountDetailPage } from './ui/pages/accountDetailPage.js';
+import { renderAccountSettingsPage } from './ui/pages/accountSettingsPage.js';
+import { showNeoToast } from './ui/components/neoFeedback.js';
 
 const THEME_KEY = 'mm2_theme';
 
@@ -24,6 +26,8 @@ let currentTheme = localStorage.getItem(THEME_KEY) || 'light';
 let currentTab = 'beranda';
 let currentActorId = null;
 let selectedAccountId = null;
+let showAccountSettings = false;
+let isSyncing = false;
 
 function applyTheme(theme) {
   currentTheme = theme === 'dark' ? 'dark' : 'light';
@@ -51,11 +55,34 @@ async function resolveCurrentActorId() {
 }
 
 async function handleManualSync() {
-  const res = await syncAll();
-  console.info('[MM2] Hasil sinkronisasi:', res);
-  currentActorId = await resolveCurrentActorId();
-  await ensureUpcomingPeriods({ actorId: currentActorId });
+  if (isSyncing) return;
+  if (!navigator.onLine) {
+    showNeoToast('Sedang offline. Perubahan disimpan lokal di antrean.', { type: 'warning' });
+    return;
+  }
+  const user = await getCurrentUser();
+  if (!user) {
+    showNeoToast('Belum login. Buka ikon Akun untuk masuk & sync.', { type: 'warning' });
+    return;
+  }
+  isSyncing = true;
   renderActiveTab();
+  try {
+    const res = await syncAll();
+    console.info('[MM2] Hasil sinkronisasi:', res);
+    currentActorId = await resolveCurrentActorId();
+    await ensureUpcomingPeriods({ actorId: currentActorId });
+    if (res?.error) {
+      showNeoToast('Sync gagal: ' + (res.error.message || res.error), { type: 'error' });
+    } else {
+      showNeoToast('Sinkronisasi selesai.', { type: 'success' });
+    }
+  } catch (err) {
+    showNeoToast('Sync gagal: ' + (err?.message || 'Terjadi kesalahan.'), { type: 'error' });
+  } finally {
+    isSyncing = false;
+    renderActiveTab();
+  }
 }
 
 function handleOpenConflict(conflictRow) {
@@ -74,6 +101,23 @@ async function handleAfterLocalMutation() {
 }
 
 async function renderActiveTab() {
+  if (showAccountSettings) {
+    await renderAccountSettingsPage(contentEl, {
+      theme: currentTheme,
+      isSyncing,
+      onBack: () => {
+        showAccountSettings = false;
+        renderActiveTab();
+      },
+      onToggleTheme: toggleTheme,
+      onAuthChange: async () => {
+        currentActorId = await resolveCurrentActorId();
+      },
+      onManualSync: handleManualSync,
+      onOpenConflict: handleOpenConflict,
+    });
+    return;
+  }
   if (selectedAccountId) {
     await renderAccountDetailPage(contentEl, {
       accountId: selectedAccountId,
@@ -94,6 +138,11 @@ async function renderActiveTab() {
       theme: currentTheme,
       onToggleTheme: toggleTheme,
       onManualSync: handleManualSync,
+      isSyncing,
+      onOpenAccountSettings: () => {
+        showAccountSettings = true;
+        renderActiveTab();
+      },
       onOpenConflict: handleOpenConflict,
       onOpenAccount: (accountId) => {
         selectedAccountId = accountId;
@@ -160,6 +209,7 @@ const navController = mountBottomNav(navRootEl, {
   onTabChange: (tabId) => {
     currentTab = tabId;
     selectedAccountId = null;
+    showAccountSettings = false;
     if (tabId !== 'beranda') resetBerandaPrivacy();
     renderActiveTab();
   },
@@ -177,7 +227,7 @@ async function bootstrap() {
 
   // Daftarkan Service Worker di mode produksi (build dist/)
   if ('serviceWorker' in navigator && import.meta.env.PROD) {
-    navigator.serviceWorker.register('/sw.js').catch((err) => {
+    navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js').catch((err) => {
       console.warn('[SW] Gagal mendaftarkan Service Worker:', err);
     });
   }
