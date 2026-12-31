@@ -12,14 +12,12 @@ const expandedKatIds = new Set();
 const expandedSubIds = new Set();
 let hideBudgetPage = true;
 const CHART_COLORS = [
-  '#2E7D6B',
-  '#F2B84B',
-  '#E05A5A',
-  '#4A90D9',
-  '#8B6CE8',
-  '#E67E22',
-  '#27AE60',
-  '#7F8C8D',
+  'var(--chart-1)',
+  'var(--chart-2)',
+  'var(--chart-3)',
+  'var(--chart-4)',
+  'var(--chart-5)',
+  'var(--chart-6)',
 ];
 
 function buildPieChartHtml(title, items, totalVal, maskFn) {
@@ -31,7 +29,7 @@ function buildPieChartHtml(title, items, totalVal, maskFn) {
     return (
       '<div style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:8px;">' +
       '<div style="font-size:0.8125rem; font-weight:700; text-align:center;">' + escapeHtml(title) + '</div>' +
-      '<div style="width:110px; height:110px; border-radius:50%; background:var(--bg-surface); box-shadow:var(--neo-inset-sm); display:grid; place-items:center;">' +
+      '<div class="neo-donut-inner" style="width:110px; height:110px;">' +
       '<span class="meta-text" style="font-size:0.72rem;">Belum ada</span>' +
       '</div>' +
       '</div>'
@@ -67,8 +65,8 @@ function buildPieChartHtml(title, items, totalVal, maskFn) {
   return (
     '<div style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:10px;">' +
     '<div style="font-size:0.8125rem; font-weight:700; text-align:center;">' + escapeHtml(title) + '</div>' +
-    '<div style="width:124px; height:124px; border-radius:50%; background:conic-gradient(' + stops.join(', ') + '); box-shadow:var(--neo-raised-sm); display:grid; place-items:center;">' +
-    '<div style="width:84px; height:84px; border-radius:50%; background:var(--bg-surface); box-shadow:var(--neo-inset-sm); display:grid; place-items:center; padding:4px; text-align:center;">' +
+    '<div class="neo-donut-outer" style="background:conic-gradient(' + stops.join(', ') + ');">' +
+    '<div class="neo-donut-inner">' +
     '<strong class="tabular-nums" style="font-size:0.62rem; line-height:1.1; white-space:nowrap;">' + maskFn(formatRupiah(totalVal)) + '</strong>' +
     '</div>' +
     '</div>' +

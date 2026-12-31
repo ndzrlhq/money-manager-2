@@ -32,6 +32,8 @@ let isSyncing = false;
 function applyTheme(theme) {
   currentTheme = theme === 'dark' ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', currentTheme);
+  document.documentElement.setAttribute('data-style', localStorage.getItem('mm2_style') || 'neo');
+  document.documentElement.setAttribute('data-accent', localStorage.getItem('mm2_accent') || 'forest');
   localStorage.setItem(THEME_KEY, currentTheme);
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');

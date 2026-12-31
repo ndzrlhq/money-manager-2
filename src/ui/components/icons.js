@@ -59,6 +59,18 @@ const SVG_PATHS = {
   alert: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
   info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
   help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  droplet: '<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>',
+  rice: '<path d="M4 13a8 8 0 0 0 16 0H4z"/><path d="M7 13a5 5 0 0 1 10 0"/><path d="M12 4v2M9 5l1 2M15 5l-1 2"/>',
+  apple: '<path d="M12 6.5c-2.5-2-6.5-.5-6.5 4.2 0 4.8 3.2 9.3 6.5 9.3s6.5-4.5 6.5-9.3c0-4.7-4-6.2-6.5-4.2z"/><path d="M12 6.5c0-2 1.2-3.5 3-3.5"/>',
+  paw: '<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>',
+  sparkles: '<path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9z"/><path d="M19 3v4M17 5h4"/>',
+  baby: '<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/><path d="M12 3c-1 1.2-1 2.4 0 3"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  dumbbell: '<path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>',
+  piggy: '<path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/>',
+  trending: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+  shirt: '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+  scale: '<line x1="12" y1="3" x2="12" y2="21"/><path d="M5 7h14"/><path d="M3 13l2-6 2 6a2.5 2.5 0 0 1-4 0z"/><path d="M17 13l2-6 2 6a2.5 2.5 0 0 1-4 0z"/>',
   x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
 };
 
@@ -121,7 +133,7 @@ export function getAccountLogoHtml(namaAkun = '', jenisAkun = '', size = 36) {
   if (found?.label) {
     const fontSize = found.label.length >= 5 ? '8px' : found.label.length >= 4 ? '9px' : '10px';
     return (
-      '<span style="display:inline-flex;align-items:center;justify-content:center;' +
+      '<span style="display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--neo-raised-sm);border:var(--surface-border);' +
       'width:' +
       size +
       'px;height:' +
@@ -158,25 +170,37 @@ export function getAccountLogoHtml(namaAkun = '', jenisAkun = '', size = 36) {
 
 export function getCategoryIconName(namaKategori = '', tipe = '') {
   const k = String(namaKategori).toLowerCase();
+  if (k.includes('penyesuaian saldo')) return 'scale';
   if (tipe === 'Transfer' || k.includes('transfer')) return 'transfer';
+  if (k.includes('tabung') || k.includes('saving') || k.includes('darurat')) return 'piggy';
+  if (k.includes('invest') || k.includes('reksa') || k.includes('saham') || k.includes('emas')) return 'trending';
   if (k.includes('gaji') || k.includes('bonus') || k.includes('freelance') || k.includes('usaha')) return 'briefcase';
   if (tipe === 'Pemasukkan' || k.includes('pemasukkan') || k.includes('dividen') || k.includes('bunga')) return 'income';
+  if (k.includes('peliharaan') || k.includes('kucing') || k.includes('pet') || k.includes('hewan')) return 'paw';
+  if (k.includes('galon') || k.includes('air minum') || k.includes('pdam') || k.includes('air')) return 'droplet';
+  if (k.includes('beras') || k.includes('sembako') || k.includes('pokok')) return 'rice';
+  if (k.includes('buah') || k.includes('sayur') || k.includes('bumbu')) return 'apple';
   if (k.includes('kopi') || k.includes('cafe') || k.includes('minum')) return 'coffee';
   if (k.includes('makan') || k.includes('dapur') || k.includes('masak') || k.includes('jajan') || k.includes('snack') || k.includes('lauk')) return 'food';
   if (k.includes('transport') || k.includes('bensin') || k.includes('motor') || k.includes('mobil') || k.includes('parkir') || k.includes('tol') || k.includes('ojek') || k.includes('grab') || k.includes('gojek')) return 'car';
   if (k.includes('libur') || k.includes('travel') || k.includes('hotel') || k.includes('tiket') || k.includes('pesawat')) return 'plane';
+  if (k.includes('anak') || k.includes('bayi') || k.includes('popok') || k.includes('susu')) return 'baby';
+  if (k.includes('orang tua') || k.includes('ortu') || k.includes('keluarga')) return 'users';
+  if (k.includes('skincare') || k.includes('kecantikan') || k.includes('kosmetik') || k.includes('grooming') || k.includes('salon') || k.includes('cukur')) return 'sparkles';
+  if (k.includes('olahraga') || k.includes('gym') || k.includes('fitness')) return 'dumbbell';
+  if (k.includes('baju') || k.includes('pakaian') || k.includes('laundry') || k.includes('fashion')) return 'shirt';
   if (k.includes('rumah') || k.includes('sewa') || k.includes('kontrak') || k.includes('kos')) return 'home';
   if (k.includes('wifi') || k.includes('internet') || k.includes('indihome') || k.includes('biznet')) return 'wifi';
   if (k.includes('pulsa') || k.includes('paket data') || k.includes('hp') || k.includes('telepon')) return 'phone';
-  if (k.includes('listrik') || k.includes('pln') || k.includes('token') || k.includes('air') || k.includes('pdam') || k.includes('gas')) return 'bolt';
+  if (k.includes('listrik') || k.includes('pln') || k.includes('token') || k.includes('gas')) return 'bolt';
   if (k.includes('kesehatan') || k.includes('obat') || k.includes('dokter') || k.includes('bpjs') || k.includes('asuransi') || k.includes('klinik')) return 'heart';
   if (k.includes('cicil') || k.includes('later') || k.includes('pinjam') || k.includes('kredivo') || k.includes('yup') || k.includes('kredit') || k.includes('kpr')) return 'bill';
   if (k.includes('subs') || k.includes('langganan') || k.includes('netflix') || k.includes('spotify') || k.includes('youtube')) return 'repeat';
-  if (k.includes('game') || k.includes('hiburan') || k.includes('nonton') || k.includes('bioskop') || k.includes('hobi')) return 'gamepad';
+  if (k.includes('game') || k.includes('hiburan') || k.includes('nonton') || k.includes('bioskop') || k.includes('hobi') || k.includes('happiness')) return 'gamepad';
   if (k.includes('pajak') || k.includes('admin') || k.includes('biaya') || k.includes('iuran')) return 'shield';
   if (k.includes('hadiah') || k.includes('kado') || k.includes('sedekah') || k.includes('zakat') || k.includes('infaq') || k.includes('donasi')) return 'gift';
   if (k.includes('pendidikan') || k.includes('sekolah') || k.includes('kursus') || k.includes('buku')) return 'book';
-  if (k.includes('belanja') || k.includes('kebutuhan') || k.includes('grocer') || k.includes('rumah tangga') || k.includes('baju') || k.includes('pakaian')) return 'bag';
+  if (k.includes('belanja') || k.includes('kebutuhan') || k.includes('grocer') || k.includes('rumah tangga')) return 'bag';
   if (k.includes('maintenance') || k.includes('servis') || k.includes('oli') || k.includes('perawatan')) return 'wrench';
   return 'tag';
 }
@@ -185,12 +209,12 @@ export function getCategoryIconHtml(namaKategori = '', tipe = '', size = 34) {
   const iconName = getCategoryIconName(namaKategori, tipe);
   const color =
     tipe === 'Pemasukkan'
-      ? 'var(--income-text, #16a34a)'
+      ? 'var(--income-text)'
       : tipe === 'Transfer'
-      ? 'var(--transfer-text, #3b82f6)'
+      ? 'var(--transfer-text)'
       : tipe === 'Cicilan'
-      ? 'var(--brand-amber, #d97706)'
-      : 'var(--text-primary, #1e293b)';
+      ? 'var(--brand-amber)'
+      : 'var(--text-primary)';
   return (
     '<span class="squircle-icon" style="width:' +
     size +

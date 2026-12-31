@@ -1393,3 +1393,36 @@ input[type='number'].neo-input::-webkit-outer-spin-button {
 .is-spinning {
   animation: neoSpin 0.9s linear infinite;
 }
+
+/* Multi-dimensional theme surface wiring (Glassmorphism & Minimalist) */
+.neo-card,
+.neo-hero,
+.neo-mini-panel,
+.neo-accordion-card,
+.floating-dock,
+.modal-card,
+.neo-select-menu,
+.neo-date-popover,
+.neo-toast,
+.speed-dial-label,
+.speed-dial-circle,
+.neo-btn,
+.neo-btn-icon,
+.led-btn,
+.squircle-icon,
+.neo-chip,
+.neo-input,
+.theme-switch {
+  border: var(--surface-border);
+  backdrop-filter: var(--surface-backdrop);
+  -webkit-backdrop-filter: var(--surface-backdrop);
+}
+
+.neo-accordion-card.is-expanded {
+  border-color: color-mix(in srgb, var(--nav-active-accent) 32%, transparent);
+}
+
+.neo-progress-track {
+  background: var(--bg-surface-alt);
+  border: var(--surface-border);
+}

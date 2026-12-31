@@ -5,6 +5,21 @@ import { enhanceNeoControls } from '../components/neoControls.js';
 import { showNeoToast } from '../components/neoFeedback.js';
 import { uiIcon } from '../components/icons.js';
 
+const STYLE_OPTIONS = [
+  { id: 'neo', label: 'Neomorphism' },
+  { id: 'clay', label: 'Claymorphism' },
+  { id: 'glass', label: 'Glassmorphism' },
+  { id: 'minimal', label: 'Minimalist' },
+];
+
+const ACCENT_OPTIONS = [
+  { id: 'forest', label: 'Forest', swatch: '#165A43' },
+  { id: 'ocean', label: 'Ocean', swatch: '#1D4ED8' },
+  { id: 'terracotta', label: 'Terracotta', swatch: '#B45309' },
+  { id: 'plum', label: 'Plum', swatch: '#6D28D9' },
+  { id: 'slate', label: 'Slate', swatch: '#334155' },
+];
+
 function escapeHtml(value) {
   return String(value ?? '')
     .replaceAll('&', '&amp;')
@@ -30,6 +45,11 @@ export async function renderAccountSettingsPage(
     getOutboxCount(),
     getPendingConflicts(),
   ]);
+
+  const currentStyle =
+    document.documentElement.dataset.style || localStorage.getItem('mm2_style') || 'neo';
+  const currentAccent =
+    document.documentElement.dataset.accent || localStorage.getItem('mm2_accent') || 'forest';
 
   const rerender = () =>
     renderAccountSettingsPage(container, {
@@ -73,6 +93,42 @@ export async function renderAccountSettingsPage(
         '<div class="meta-text" data-role="auth-msg" style="color:var(--expense-text);"></div>' +
         '</form>') +
     '</section>' +
+    '<section class="neo-card" style="display:flex; flex-direction:column; gap:12px;">' +
+    '<div class="section-header" style="margin:0;"><span>Tampilan &amp; Tema</span></div>' +
+    '<div style="display:flex; flex-direction:column; gap:6px;">' +
+    '<div class="meta-text" style="font-weight:600;">Gaya UI (Style)</div>' +
+    '<div class="chip-row">' +
+    STYLE_OPTIONS.map(
+      (opt) =>
+        '<button type="button" class="neo-chip ' +
+        (currentStyle === opt.id ? 'active' : '') +
+        '" data-style-opt="' +
+        opt.id +
+        '">' +
+        escapeHtml(opt.label) +
+        '</button>'
+    ).join('') +
+    '</div>' +
+    '</div>' +
+    '<div style="display:flex; flex-direction:column; gap:6px;">' +
+    '<div class="meta-text" style="font-weight:600;">Palet Warna (Accent)</div>' +
+    '<div class="chip-row">' +
+    ACCENT_OPTIONS.map(
+      (opt) =>
+        '<button type="button" class="neo-chip ' +
+        (currentAccent === opt.id ? 'active' : '') +
+        '" data-accent-opt="' +
+        opt.id +
+        '" style="gap:6px;">' +
+        '<span style="width:10px; height:10px; border-radius:50%; flex-shrink:0; background:' +
+        opt.swatch +
+        ';"></span>' +
+        escapeHtml(opt.label) +
+        '</button>'
+    ).join('') +
+    '</div>' +
+    '</div>' +
+    '</section>' +
     '<section class="neo-card" style="display:flex; flex-direction:column; gap:10px;">' +
     '<div class="section-header" style="margin:0;"><span>Status Lokal &amp; Konflik</span><span class="meta-text tabular-nums">' + outboxCount + ' outbox</span></div>' +
     '<div class="meta-text">' +
@@ -100,6 +156,22 @@ export async function renderAccountSettingsPage(
   container.querySelector('[data-role="theme"]')?.addEventListener('click', () => {
     if (onToggleTheme) onToggleTheme();
   });
+  for (const btn of container.querySelectorAll('[data-style-opt]')) {
+    btn.addEventListener('click', () => {
+      const nextStyle = btn.dataset.styleOpt;
+      document.documentElement.dataset.style = nextStyle;
+      localStorage.setItem('mm2_style', nextStyle);
+      rerender();
+    });
+  }
+  for (const btn of container.querySelectorAll('[data-accent-opt]')) {
+    btn.addEventListener('click', () => {
+      const nextAccent = btn.dataset.accentOpt;
+      document.documentElement.dataset.accent = nextAccent;
+      localStorage.setItem('mm2_accent', nextAccent);
+      rerender();
+    });
+  }
   container.querySelector('[data-role="sync-now"]')?.addEventListener('click', async () => {
     if (onManualSync) await onManualSync();
   });

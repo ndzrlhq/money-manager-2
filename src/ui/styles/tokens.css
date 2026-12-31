@@ -1,7 +1,6 @@
 /* ============================================================================
- * Money Manager 2 (Next-Gen) v1.5 — Design System Tokens
- * Referensi Tunggal: doc/design-v1-5.md
- * Dual Theme: Light (Warm Soft Clay) & Dark (Deep Forest Slate)
+ * Money Manager 2 (Next-Gen) v1.5 — Multi-Dimensional Design System Tokens
+ * Dimensi: data-theme (light/dark) × data-style (neo/clay/glass/minimal) × data-accent
  * ============================================================================ */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
@@ -18,13 +17,14 @@
   --shadow-light: #FFFFFF;
   --shadow-dark: #C3CCD4;
 
-  /* Neomorphic Shadows — Light */
+  /* Default Style: Neomorphism — Light */
   --neo-raised: 6px 6px 14px #C3CCD4, -6px -6px 14px #FFFFFF;
   --neo-raised-sm: 3px 3px 7px #C3CCD4, -3px -3px 7px #FFFFFF;
   --neo-inset: inset 4px 4px 8px #C3CCD4, inset -4px -4px 8px #FFFFFF;
   --neo-inset-sm: inset 2px 2px 5px #C3CCD4, inset -2px -2px 5px #FFFFFF;
+  --surface-border: 1px solid transparent;
+  --surface-backdrop: none;
 
-  /* Aksen tab aktif (mengikuti design-v1-5.md Bagian 4) */
   --nav-active-accent: var(--brand-forest);
   --overlay-backdrop: rgba(30, 43, 38, 0.35);
 }
@@ -40,24 +40,173 @@
   --shadow-light: #232F2B;
   --shadow-dark: #0E1311;
 
-  /* Neomorphic Shadows — Dark */
+  /* Default Style: Neomorphism — Dark */
   --neo-raised: 6px 6px 14px #0E1311, -6px -6px 14px #232F2B;
   --neo-raised-sm: 3px 3px 7px #0E1311, -3px -3px 7px #232F2B;
   --neo-inset: inset 4px 4px 8px #0E1311, inset -4px -4px 8px #232F2B;
   --neo-inset-sm: inset 2px 2px 5px #0E1311, inset -2px -2px 5px #232F2B;
+  --surface-border: 1px solid transparent;
+  --surface-backdrop: none;
 
-  /* Aksen tab aktif (mengikuti design-v1-5.md Bagian 4) */
   --nav-active-accent: var(--brand-amber);
   --overlay-backdrop: rgba(14, 19, 17, 0.65);
 }
 
-:root {
-  /* Brand & Semantic Accents (Berlaku di Kedua Tema) */
+/* ============================================================================
+ * Dimensi Style: neo (default) | clay | glass | minimal
+ * ============================================================================ */
+[data-style='clay'] {
+  --radius-hero: 28px;
+  --radius-card: 24px;
+  --radius-squircle: 18px;
+  --radius-input: 16px;
+}
+[data-theme='light'][data-style='clay'],
+:root:not([data-theme='dark'])[data-style='clay'] {
+  --bg-surface: #F2F5F8;
+  --neo-raised: 0 12px 24px rgba(30, 43, 38, 0.08), inset 0 2px 4px rgba(255, 255, 255, 0.9), inset 0 -4px 8px rgba(195, 204, 212, 0.35);
+  --neo-raised-sm: 0 6px 14px rgba(30, 43, 38, 0.07), inset 0 2px 3px rgba(255, 255, 255, 0.85), inset 0 -2px 5px rgba(195, 204, 212, 0.3);
+  --neo-inset: inset 0 3px 8px rgba(30, 43, 38, 0.12), inset 0 -2px 4px rgba(255, 255, 255, 0.7);
+  --neo-inset-sm: inset 0 2px 5px rgba(30, 43, 38, 0.1), inset 0 -1px 3px rgba(255, 255, 255, 0.65);
+  --surface-border: 1px solid rgba(255, 255, 255, 0.7);
+}
+[data-theme='dark'][data-style='clay'] {
+  --bg-surface: #202B27;
+  --neo-raised: 0 12px 24px rgba(0, 0, 0, 0.42), inset 0 2px 4px rgba(255, 255, 255, 0.08), inset 0 -4px 8px rgba(0, 0, 0, 0.3);
+  --neo-raised-sm: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 1px 3px rgba(255, 255, 255, 0.08), inset 0 -2px 5px rgba(0, 0, 0, 0.25);
+  --neo-inset: inset 0 3px 8px rgba(0, 0, 0, 0.45), inset 0 -1px 3px rgba(255, 255, 255, 0.06);
+  --neo-inset-sm: inset 0 2px 5px rgba(0, 0, 0, 0.4), inset 0 -1px 2px rgba(255, 255, 255, 0.05);
+  --surface-border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+[data-style='glass'] {
+  --surface-backdrop: blur(14px) saturate(135%);
+}
+[data-theme='light'][data-style='glass'],
+:root:not([data-theme='dark'])[data-style='glass'] {
+  --bg-app: linear-gradient(145deg, #DCE7EA 0%, #EEF2F5 55%, #E3ECE8 100%);
+  --bg-surface: rgba(255, 255, 255, 0.62);
+  --bg-surface-alt: rgba(255, 255, 255, 0.78);
+  --neo-raised: 0 10px 30px rgba(30, 43, 38, 0.08);
+  --neo-raised-sm: 0 4px 12px rgba(30, 43, 38, 0.07);
+  --neo-inset: inset 0 1px 3px rgba(30, 43, 38, 0.08);
+  --neo-inset-sm: inset 0 1px 2px rgba(30, 43, 38, 0.06);
+  --surface-border: 1px solid rgba(255, 255, 255, 0.75);
+}
+[data-theme='dark'][data-style='glass'] {
+  --bg-app: linear-gradient(145deg, #101715 0%, #172320 55%, #121B18 100%);
+  --bg-surface: rgba(30, 42, 38, 0.58);
+  --bg-surface-alt: rgba(38, 52, 47, 0.72);
+  --neo-raised: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --neo-raised-sm: 0 4px 12px rgba(0, 0, 0, 0.28);
+  --neo-inset: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+  --neo-inset-sm: inset 0 1px 2px rgba(0, 0, 0, 0.28);
+  --surface-border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+[data-style='minimal'] {
+  --radius-hero: 16px;
+  --radius-card: 14px;
+  --radius-squircle: 10px;
+  --radius-input: 10px;
+}
+[data-theme='light'][data-style='minimal'],
+:root:not([data-theme='dark'])[data-style='minimal'] {
+  --bg-app: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-surface-alt: #F1F5F9;
+  --neo-raised: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --neo-raised-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --neo-inset: none;
+  --neo-inset-sm: none;
+  --surface-border: 1px solid #E2E8F0;
+}
+[data-theme='dark'][data-style='minimal'] {
+  --bg-app: #0F1412;
+  --bg-surface: #161D1A;
+  --bg-surface-alt: #1E2723;
+  --neo-raised: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --neo-raised-sm: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --neo-inset: none;
+  --neo-inset-sm: none;
+  --surface-border: 1px solid #28342F;
+}
+
+/* ============================================================================
+ * Dimensi Accent: forest (default) | ocean | terracotta | plum | slate
+ * ============================================================================ */
+:root,
+[data-accent='forest'] {
   --brand-forest: #165A43;
   --brand-amber: #F4C44E;
   --brand-amber-dark: #18201D;
   --brand-amber-glow: rgba(244, 196, 78, 0.35);
 
+  --chart-1: #2F7D63;
+  --chart-2: #F4C44E;
+  --chart-3: #E06A5A;
+  --chart-4: #4A90E2;
+  --chart-5: #8E6BD6;
+  --chart-6: #26A65B;
+}
+
+[data-accent='ocean'] {
+  --brand-forest: #1D4ED8;
+  --brand-amber: #38BDF8;
+  --brand-amber-dark: #0B192C;
+  --brand-amber-glow: rgba(56, 189, 248, 0.35);
+
+  --chart-1: #1D4ED8;
+  --chart-2: #38BDF8;
+  --chart-3: #0D9488;
+  --chart-4: #6366F1;
+  --chart-5: #F59E0B;
+  --chart-6: #EC4899;
+}
+
+[data-accent='terracotta'] {
+  --brand-forest: #B45309;
+  --brand-amber: #F59E0B;
+  --brand-amber-dark: #1C1308;
+  --brand-amber-glow: rgba(245, 158, 11, 0.35);
+
+  --chart-1: #C2410C;
+  --chart-2: #F59E0B;
+  --chart-3: #15803D;
+  --chart-4: #0284C7;
+  --chart-5: #9333EA;
+  --chart-6: #E11D48;
+}
+
+[data-accent='plum'] {
+  --brand-forest: #6D28D9;
+  --brand-amber: #C084FC;
+  --brand-amber-dark: #1B1026;
+  --brand-amber-glow: rgba(192, 132, 252, 0.35);
+
+  --chart-1: #6D28D9;
+  --chart-2: #C084FC;
+  --chart-3: #EC4899;
+  --chart-4: #3B82F6;
+  --chart-5: #14B8A6;
+  --chart-6: #F59E0B;
+}
+
+[data-accent='slate'] {
+  --brand-forest: #334155;
+  --brand-amber: #94A3B8;
+  --brand-amber-dark: #0F172A;
+  --brand-amber-glow: rgba(148, 163, 184, 0.35);
+
+  --chart-1: #334155;
+  --chart-2: #64748B;
+  --chart-3: #0EA5E9;
+  --chart-4: #10B981;
+  --chart-5: #F59E0B;
+  --chart-6: #EF4444;
+}
+
+:root {
   --income-text: #1B9E68;
   --expense-text: #D9534F;
   --transfer-text: #3B82F6;
@@ -110,16 +259,41 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  background-color: var(--bg-app);
+  background: var(--bg-app);
   color: var(--text-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 0.22s ease, color 0.22s ease;
+  transition: background 0.22s ease, color 0.22s ease;
 }
 
 body {
-  padding-bottom: calc(var(--dock-height) + var(--dock-bottom-gap) + 28px);
+  padding-bottom: calc(var(--dock-height) + var(--dock-bottom-gap) + 40px);
+}
+
+/* Donut Chart (Theme-reactive mengikuti data-style, data-accent, data-theme) */
+.neo-donut-outer {
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  box-shadow: var(--neo-raised-sm);
+  border: var(--surface-border);
+  display: grid;
+  place-items: center;
+}
+
+.neo-donut-inner {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  box-shadow: var(--neo-inset-sm);
+  border: var(--surface-border);
+  backdrop-filter: var(--surface-backdrop);
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  text-align: center;
 }
 
 /* Tabular Numbers wajib untuk seluruh nominal, tanggal, jam, dan persentase */
