@@ -39,6 +39,18 @@ function escapeHtml(value) {
     .replaceAll('"', '&quot;');
 }
 
+function formatShortDateYmd(ymd) {
+  if (!ymd) return '-';
+  const parts = String(ymd).slice(0, 10).split('-').map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return String(ymd);
+  const [y, m, d] = parts;
+  return new Date(y, m - 1, d).toLocaleDateString('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
 function headerHtml(title, theme, showBack = false) {
   return (
     '<header class="page-header">' +
@@ -168,13 +180,7 @@ export async function renderLainnyaPage(
         )
         .join('') +
       '</div>' +
-      '<section class="neo-card" style="display:flex; flex-direction:column; gap:10px;">' +
-      '<div class="section-header" style="margin-top:0;"><span>Tambah Cepat Data Master</span></div>' +
-      '<div style="display:flex; flex-wrap:wrap; gap:8px;">' +
-      '<button type="button" class="neo-btn" data-add="kategori">+ Kategori</button>' +
-      '<button type="button" class="neo-btn" data-add="maintenance">+ Maintenance</button>' +
-      '</div>' +
-      '</section>' +
+
       '</div>';
 
     bindCommon();
@@ -197,13 +203,15 @@ export async function renderLainnyaPage(
       subsByParent.get(c.parent_id).push(c);
     }
 
-    const filteredL1 = l1Cats.filter((c) => {
-      if (katTypeFilter !== 'Semua' && c.tipe !== katTypeFilter) return false;
-      if (!q) return true;
-      const subs = subsByParent.get(c.id_kategori) || [];
-      const subMatch = subs.some((s) => s.nama_kategori.toLowerCase().includes(q));
-      return c.nama_kategori.toLowerCase().includes(q) || subMatch;
-    });
+    const filteredL1 = l1Cats
+      .filter((c) => {
+        if (katTypeFilter !== 'Semua' && c.tipe !== katTypeFilter) return false;
+        if (!q) return true;
+        const subs = subsByParent.get(c.id_kategori) || [];
+        const subMatch = subs.some((s) => s.nama_kategori.toLowerCase().includes(q));
+        return c.nama_kategori.toLowerCase().includes(q) || subMatch;
+      })
+      .sort((a, b) => (a.nama_kategori || '').localeCompare(b.nama_kategori || '', 'id'));
 
     container.innerHTML =
       '<div class="app-shell">' +
@@ -211,19 +219,24 @@ export async function renderLainnyaPage(
       '<button type="button" class="neo-btn neo-btn-amber" data-add="kategori" style="width:100%;">+ Tambah Kategori</button>' +
       '<input type="search" class="neo-input" data-role="kat-search" value="' + escapeHtml(katSearch) + '" placeholder="Cari kategori atau sub kategori..." />' +
       '<div class="chip-row">' +
-      ['Semua', 'Pengeluaran', 'Pemasukkan', 'Cicilan', 'Transfer']
+      ['Pengeluaran', 'Pemasukkan', 'Cicilan', 'Transfer']
         .map(
           (t) =>
             '<button type="button" class="neo-chip ' + (katTypeFilter === t ? 'active' : '') + '" data-kat-type="' + t + '">' + t + '</button>'
         )
         .join('') +
       '</div>' +
+      '<div class="chip-row" style="margin-top:-6px;">' +
+      '<button type="button" class="neo-chip" data-kat-type="Semua">Reset Filter</button>' +
+      '</div>' +
       (filteredL1.length === 0
         ? '<section class="neo-card"><div class="meta-text">Tidak ada kategori yang cocok.</div></section>'
         : '<div class="tx-list">' +
           filteredL1
             .map((c) => {
-              const allSubs = subsByParent.get(c.id_kategori) || [];
+              const allSubs = (subsByParent.get(c.id_kategori) || []).sort((a, b) =>
+                (a.nama_kategori || '').localeCompare(b.nama_kategori || '', 'id')
+              );
               const visibleSubs = q
                 ? allSubs.filter(
                     (s) =>
@@ -353,12 +366,15 @@ export async function renderLainnyaPage(
       '<button type="button" class="neo-btn neo-btn-amber" data-add="maintenance" style="width:100%;">+ Tambah Maintenance</button>' +
       '<input type="search" class="neo-input" data-role="maint-search" value="' + escapeHtml(maintSearch) + '" placeholder="Cari judul atau aset..." />' +
       '<div class="chip-row">' +
-      ['Semua', 'Aktif', 'Selesai']
+      ['Aktif', 'Selesai']
         .map(
           (s) =>
             '<button type="button" class="neo-chip ' + (maintStatusFilter === s ? 'active' : '') + '" data-maint-status="' + s + '">' + s + '</button>'
         )
         .join('') +
+      '</div>' +
+      '<div class="chip-row" style="margin-top:-6px;">' +
+      '<button type="button" class="neo-chip" data-maint-status="Semua">Reset Filter</button>' +
       '</div>' +
       (filteredMaint.length === 0
         ? '<section class="neo-card"><div class="meta-text">Tidak ada jadwal maintenance yang cocok.</div></section>'
@@ -372,7 +388,7 @@ export async function renderLainnyaPage(
                 '<div class="tx-title">' + escapeHtml(m.judul) + '</div>' +
                 '<div class="meta-text tabular-nums">' +
                 escapeHtml(m.kategori_aset || 'Umum') +
-                ' • ' + escapeHtml(toLocalYmd(m.tgl_jatuh_tempo) || '-') +
+                ' • ' + escapeHtml(formatShortDateYmd(toLocalYmd(m.tgl_jatuh_tempo))) +
                 ' • ' + formatRupiah(m.estimasi_biaya) +
                 (m.is_completed ? ' • Selesai' : '') +
                 '</div>' +

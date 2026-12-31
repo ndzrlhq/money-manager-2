@@ -100,16 +100,20 @@ export async function renderTransaksiPage(
     grouped.get(ymd).push(tx);
   }
 
-  const chipsHtml = TYPE_FILTERS.map(
-    (t) =>
-      '<button type="button" class="neo-chip ' +
-      (typeFilter === t ? 'active' : '') +
-      '" data-type-chip="' +
-      t +
-      '">' +
-      t +
-      '</button>'
-  ).join('');
+  const chipsHtml =
+  TYPE_FILTERS.filter((t) => t !== 'Semua')
+    .map(
+      (t) =>
+        '<button type="button" class="neo-chip ' +
+        (typeFilter === t ? 'active' : '') +
+        '" data-type-chip="' +
+        t +
+        '">' +
+        t +
+        '</button>'
+    )
+    .join('') +
+  '<button type="button" class="neo-chip" data-type-chip="Semua">Reset Filter</button>';
 
   let groupsHtml = '';
   if (grouped.size === 0) {

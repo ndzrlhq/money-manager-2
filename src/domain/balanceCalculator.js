@@ -101,6 +101,20 @@ export function groupBalances(accountsWithBalance = []) {
     }
   }
 
+  const TYPE_ORDER = { Rekening: 0, Tunai: 1, 'E-Wallet': 2, Lainnya: 3 };
+  const sortByName = (a, b) =>
+    String(a.nama_akun || '').localeCompare(String(b.nama_akun || ''), 'id', {
+      sensitivity: 'base',
+    });
+
+  aktifAccounts.sort((a, b) => {
+    const oa = TYPE_ORDER[a.jenis_akun] ?? 99;
+    const ob = TYPE_ORDER[b.jenis_akun] ?? 99;
+    if (oa !== ob) return oa - ob;
+    return sortByName(a, b);
+  });
+  tabunganAccounts.sort(sortByName);
+  kartuKreditAccounts.sort(sortByName);
   const sum = (list) => list.reduce((acc, item) => acc + Number(item.saldo_terhitung || 0), 0);
 
   return {

@@ -223,11 +223,13 @@
 /* Multi-Select Filter Chips */
 .chip-row {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  overflow-x: auto;
-  padding: 6px 2px 10px;
-  scrollbar-width: none;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip-row .neo-chip {
+  flex: 1 1 auto;
+  justify-content: center;
+  text-align: center;
 }
 
 .chip-row::-webkit-scrollbar {

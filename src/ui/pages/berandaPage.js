@@ -75,13 +75,25 @@ function getClockParts(now = new Date()) {
   const year = now.getFullYear();
   return {
     timeStr: `${hh}:${mm}`,
-    dateStr: `${weekday} ${day} ${month} ${year}`,
+    dateStr: `${weekday}, ${day} ${month} ${year}`,
   };
 }
 
 function addDaysYmd(baseYmd, days) {
   const [y, m, d] = baseYmd.split('-').map(Number);
   return toLocalYmd(new Date(y, m - 1, d + days));
+}
+
+function formatShortDateYmd(ymd) {
+  if (!ymd) return '-';
+  const parts = String(ymd).slice(0, 10).split('-').map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return String(ymd);
+  const [y, m, d] = parts;
+  return new Date(y, m - 1, d).toLocaleDateString('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
 }
 
 function formatAccountWithOwner(account, memberMap) {
@@ -211,7 +223,21 @@ export async function renderBerandaPage(
   const accountsWithBalance = calculateAccountBalances(accounts, transactions, { currentActorId });
   const groupedAll = groupBalances(accountsWithBalance);
   const totalSaldoAktif = groupedAll.totalSaldoAktif;
-  const detailAccounts = filterAccountsForDetail(accountsWithBalance, filterState);
+  const allSortedAccounts = [
+    ...groupedAll.aktifAccounts,
+    ...groupedAll.tabunganAccounts,
+    ...groupedAll.kartuKreditAccounts,
+  ];
+  const detailAccounts = allSortedAccounts.filter((a) => {
+    const ownerOk =
+      filterState.owners.size === 0 || filterState.owners.has(a.id_anggota);
+    const typeOk =
+      filterState.accountTypes.size === 0 ||
+      filterState.accountTypes.has(a.jenis_akun) ||
+      (filterState.accountTypes.has('Lainnya') &&
+        (a.jenis_akun === 'Tabungan' || a.jenis_akun === 'Kartu Kredit'));
+    return ownerOk && typeOk;
+  });
 
   const { aktif: activePeriode } = classifyPeriods(periods);
   const txInActivePeriod = activePeriode
@@ -524,50 +550,108 @@ export async function renderBerandaPage(
                 </button>
               </div>
             </div>
-            <div class="chip-row" style="padding:2px 2px 6px;">
-              <button type="button" class="neo-chip ${isAllOwnersAndTypes ? 'active' : ''}" data-chip-dim="all" data-chip-val="all">Semua</button>
+            <div class="chip-row" style="padding:2px 2px 4px;">
               ${members
                 .filter((m) => m.peran !== 'Sistem')
                 .map(
-                  (m) => `
-                <button type="button" class="neo-chip ${filterState.owners.has(m.id_anggota) ? 'active' : ''}" data-chip-dim="owner" data-chip-val="${m.id_anggota}">
-                  ${escapeHtml(m.nama)}
-                </button>
-              `
+                  (m) =>
+                    '<button type="button" class="neo-chip ' +
+                    (filterState.owners.has(m.id_anggota) ? 'active' : '') +
+                    '" data-chip-dim="owner" data-chip-val="' +
+                    escapeHtml(m.id_anggota) +
+                    '">' +
+                    escapeHtml(m.nama) +
+                    '</button>'
                 )
                 .join('')}
+            </div>
+            <div class="chip-row" style="padding:2px 2px 6px;">
               ${ACCOUNT_TYPES.map(
-                (type) => `
-                <button type="button" class="neo-chip ${filterState.accountTypes.has(type) ? 'active' : ''}" data-chip-dim="accountType" data-chip-val="${type}">
-                  ${type}
-                </button>
-              `
+                (type) =>
+                  '<button type="button" class="neo-chip ' +
+                  (filterState.accountTypes.has(type) ? 'active' : '') +
+                  '" data-chip-dim="accountType" data-chip-val="' +
+                  escapeHtml(type) +
+                  '">' +
+                  escapeHtml(type) +
+                  '</button>'
               ).join('')}
             </div>
-            ${
-              detailAccounts.length === 0
-                ? '<div class="meta-text">Tidak ada akun sesuai filter.</div>'
-                : `<div class="tx-list">
-                    ${detailAccounts
-                      .map(
-                        (a) => `
-                      <div class="tx-row" data-open-account="${escapeHtml(a.id_akun)}" style="cursor:pointer;">
-                        ${getAccountLogoHtml(a.nama_akun, a.jenis_akun, 38)}
-                        <div class="tx-body">
-                          <div class="tx-title">${escapeHtml(a.nama_akun)}</div>
-                          <div class="meta-text">${escapeHtml(a.jenis_akun)}${
-                          memberMap.has(a.id_anggota) ? ' • ' + escapeHtml(memberMap.get(a.id_anggota)) : ''
-                        }</div>
-                        </div>
-                        <div class="tx-right">
-                          <div class="tx-amount tabular-nums">${maskIfHidden(formatRupiah(a.saldo_terhitung))}</div>
-                        </div>
-                      </div>
-                    `
-                      )
-                      .join('')}
-                  </div>`
-            }
+            <div class="chip-row" style="padding:2px 2px 6px;">
+              <button type="button" class="neo-chip" data-role="reset-akun-filter">Reset Filter</button>
+            </div>
+            ${(() => {
+              const renderRows = (list) =>
+                list
+                  .map(
+                    (a) =>
+                      '<div class="tx-row" data-open-account="' +
+                      escapeHtml(a.id_akun) +
+                      '" style="cursor:pointer;">' +
+                      getAccountLogoHtml(a.nama_akun, a.jenis_akun, 38) +
+                      '<div class="tx-body">' +
+                      '<div class="tx-title">' +
+                      escapeHtml(a.nama_akun) +
+                      '</div>' +
+                      '<div class="meta-text">' +
+                      escapeHtml(a.jenis_akun) +
+                      (memberMap.has(a.id_anggota) ? ' • ' + escapeHtml(memberMap.get(a.id_anggota)) : '') +
+                      '</div>' +
+                      '</div>' +
+                      '<div class="tx-right">' +
+                      '<div class="tx-amount tabular-nums">' +
+                      maskIfHidden(formatRupiah(a.saldo_terhitung)) +
+                      '</div>' +
+                      '</div>' +
+                      '</div>'
+                  )
+                  .join('');
+
+              if (detailAccounts.length === 0) {
+                return '<div class="meta-text">Tidak ada akun sesuai filter.</div>';
+              }
+
+              const aktifList = detailAccounts.filter(
+                (a) => a.jenis_akun !== 'Tabungan' && a.jenis_akun !== 'Kartu Kredit'
+              );
+              const tabunganList = detailAccounts.filter((a) => a.jenis_akun === 'Tabungan');
+              const ccList = detailAccounts.filter((a) => a.jenis_akun === 'Kartu Kredit');
+              const sumSaldo = (list) => list.reduce((acc, item) => acc + Number(item.saldo_terhitung || 0), 0);
+
+              let html = '';
+              if (aktifList.length > 0) {
+                html += '<div class="tx-list">' + renderRows(aktifList) + '</div>';
+              }
+              if (tabunganList.length > 0) {
+                html +=
+                  '<div style="display:flex; flex-direction:column; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid rgba(0,0,0,0.08);">' +
+                  '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+                  '<span class="meta-text" style="font-weight:700;">Tabungan</span>' +
+                  '<strong class="tabular-nums" style="font-size:0.875rem;">' +
+                  maskIfHidden(formatRupiah(sumSaldo(tabunganList))) +
+                  '</strong>' +
+                  '</div>' +
+                  '<div class="tx-list">' +
+                  renderRows(tabunganList) +
+                  '</div>' +
+                  '</div>';
+              }
+              if (ccList.length > 0) {
+                html +=
+                  '<div style="display:flex; flex-direction:column; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid rgba(0,0,0,0.08);">' +
+                  '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+                  '<span class="meta-text" style="font-weight:700;">Kartu Kredit</span>' +
+                  '<strong class="tabular-nums" style="font-size:0.875rem;">' +
+                  maskIfHidden(formatRupiah(sumSaldo(ccList))) +
+                  '</strong>' +
+                  '</div>' +
+                  '<div class="tx-list">' +
+                  renderRows(ccList) +
+                  '</div>' +
+                  '</div>';
+              }
+              return html;
+            })()}
           </div>
         `
             : ''
@@ -786,7 +870,7 @@ export async function renderBerandaPage(
                           </span>
                           <div class="tx-body">
                             <div class="tx-title">${escapeHtml(item.title)}</div>
-                            <div class="meta-text tabular-nums">${escapeHtml(item.kind)} • ${item.dateYmd}</div>
+                            <div class="meta-text tabular-nums">${escapeHtml(item.kind)} • ${escapeHtml(formatShortDateYmd(item.dateYmd))}</div>
                           </div>
                           <div class="tx-right">
                             <div class="tx-amount ${isBill ? 'amount-expense' : ''} tabular-nums">${formatRupiah(item.nominal)}</div>
@@ -808,16 +892,21 @@ export async function renderBerandaPage(
               <span class="meta-text tabular-nums">${filteredSchedulesDetail.length} item</span>
             </div>
             <div class="chip-row" style="padding:2px 2px 4px;">
-              ${['Semua', 'Jatuh Tempo', 'Jadwal Maintenance']
+              ${['Jatuh Tempo', 'Jadwal Maintenance']
                 .map(
                   (t) =>
-                    `<button type="button" class="neo-chip ${scheduleTypeFilter === t ? 'active' : ''}" data-sched-type="${t}">${t}</button>`
+                    '<button type="button" class="neo-chip ' +
+                    (scheduleTypeFilter === t ? 'active' : '') +
+                    '" data-sched-type="' + t + '">' + t + '</button>'
                 )
                 .join('')}
             </div>
             <div class="chip-row" style="padding:0 2px 6px;">
               <button type="button" class="neo-chip ${scheduleRangeFilter === '7d' ? 'active' : ''}" data-sched-range="7d">Seminggu ke depan</button>
               <button type="button" class="neo-chip ${scheduleRangeFilter === '30d' ? 'active' : ''}" data-sched-range="30d">Sebulan ke depan</button>
+            </div>
+            <div class="chip-row" style="padding:0 2px 6px;">
+              <button type="button" class="neo-chip" data-role="reset-sched-filter">Reset Filter</button>
             </div>
             ${
               filteredSchedulesDetail.length === 0
@@ -833,7 +922,7 @@ export async function renderBerandaPage(
                             </span>
                             <div class="tx-body">
                               <div class="tx-title">${escapeHtml(item.title)}</div>
-                              <div class="meta-text tabular-nums">${escapeHtml(item.kind)} • ${item.dateYmd}</div>
+                              <div class="meta-text tabular-nums">${escapeHtml(item.kind)} • ${escapeHtml(formatShortDateYmd(item.dateYmd))}</div>
                             </div>
                             <div class="tx-right">
                               <div class="tx-amount ${isBill ? 'amount-expense' : ''} tabular-nums">${formatRupiah(item.nominal)}</div>
@@ -877,24 +966,15 @@ export async function renderBerandaPage(
 
         <div style="display:flex; flex-direction:column; gap:10px; padding:12px 18px 18px; border-top:1px solid rgba(0,0,0,0.06);">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <strong class="tabular-nums" style="font-size:0.875rem;">${escapeHtml(selectedCalDate)}</strong>
+            <strong class="tabular-nums" style="font-size:0.875rem;">${escapeHtml(formatShortDateYmd(selectedCalDate))}</strong>
             ${
               isSelDateClosed
                 ? `<span class="meta-text" style="display:inline-flex;align-items:center;gap:4px;">${uiIcon('lock', 13)} Tutup Buku</span>`
                 : `<button type="button" class="neo-chip active" data-role="cal-quick-add" style="min-height:32px; padding:0 12px;">${uiIcon('plus', 13)} Tambah Transaksi</button>`
             }
           </div>
-          <div class="chip-row" style="padding:2px 2px 4px;">
-            ${['Semua', 'Transaksi', 'Jadwal Maintenance', 'Jatuh Tempo']
-              .map(
-                (f) =>
-                  `<button type="button" class="neo-chip ${calDetailFilter === f ? 'active' : ''}" data-cal-filter="${f}" style="min-height:32px;">${f}</button>`
-              )
-              .join('')}
-          </div>
           ${calItemsHtml}
-        </div>        
-        }
+        </div>
       </section>
     </div>
   `;
@@ -962,6 +1042,11 @@ export async function renderBerandaPage(
       rerender();
     });
   }
+  container.querySelector('[data-role="reset-akun-filter"]')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    filterState = createEmptyFilterState();
+    rerender();
+  });
   for (const row of container.querySelectorAll('[data-open-account]')) {
     row.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1034,6 +1119,12 @@ export async function renderBerandaPage(
       rerender();
     });
   }
+  container.querySelector('[data-role="reset-sched-filter"]')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    scheduleTypeFilter = 'Semua';
+    scheduleRangeFilter = '7d';
+    rerender();
+  });
 
   // Card 5: Kalender Terpadu
   container.querySelector('[data-role="toggle-cal-card"]')?.addEventListener('click', (e) => {
@@ -1045,12 +1136,6 @@ export async function renderBerandaPage(
     cell.addEventListener('click', (e) => {
       e.stopPropagation();
       selectedCalDate = cell.dataset.calYmd;
-      rerender();
-    });
-  }
-  for (const fBtn of container.querySelectorAll('[data-cal-filter]')) {
-    fBtn.addEventListener('click', () => {
-      calDetailFilter = fBtn.dataset.calFilter;
       rerender();
     });
   }

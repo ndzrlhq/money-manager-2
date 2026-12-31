@@ -180,10 +180,6 @@ export async function openAddAkunModal({ currentActorId = null, onSaved } = {}) 
       '<label style="display:flex; flex-direction:column; gap:4px;">' +
       '<span class="meta-text">Saldo Awal (Rp)</span>' +
       '<input class="neo-input tabular-nums" type="text" data-currency="idr" name="saldo_awal" placeholder="0" value="0" />' +
-      '</label>' +
-      '<label style="display:flex; align-items:center; gap:8px; font-size:0.875rem;">' +
-      '<input type="checkbox" name="is_private" style="width:18px; height:18px;" />' +
-      '<span>Akun Privat (tersembunyi dari pasangan)</span>' +
       '</label>',
     onSubmit: async (fd) => {
       const nama = String(fd.get('nama_akun') || '').trim();
@@ -201,7 +197,7 @@ export async function openAddAkunModal({ currentActorId = null, onSaved } = {}) 
           saldo_awal: parseRupiahInput(fd.get('saldo_awal')),
           saldo_penyesuaian: 0,
           status_aktif: true,
-          is_private: fd.get('is_private') === 'on',
+          is_private: false,
         },
         currentActorId || idAnggota
       );

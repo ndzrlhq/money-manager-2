@@ -84,14 +84,6 @@ function openEditAkunModal({ akun, members, currentActorId, onSaved }) {
     '<span class="meta-text">Nomor Rekening / No. E-Wallet / Catatan</span>' +
     '<input class="neo-input" name="nomor_rekening" value="' + escapeHtml(akun.nomor_rekening || '') + '" placeholder="Mis. 1234567890 / 0812..." />' +
     '</label>' +
-    '<label style="display:flex; align-items:center; gap:8px; font-size:0.875rem;">' +
-    '<input type="checkbox" name="is_private" ' + (akun.is_private ? 'checked' : '') + ' style="width:18px; height:18px;" />' +
-    '<span>Akun Privat (tersembunyi dari pasangan)</span>' +
-    '</label>' +
-    '<label style="display:flex; align-items:center; gap:8px; font-size:0.875rem;">' +
-    '<input type="checkbox" name="status_aktif" ' + (akun.status_aktif !== false ? 'checked' : '') + ' style="width:18px; height:18px;" />' +
-    '<span>Akun Aktif</span>' +
-    '</label>' +
     '<div class="neo-feedback is-error" data-role="error" style="display:none;"></div>' +
     '<div style="display:flex; gap:10px;">' +
     '<button type="button" class="neo-btn" data-role="close" style="flex:1;">Batal</button>' +
@@ -135,9 +127,7 @@ function openEditAkunModal({ akun, members, currentActorId, onSaved }) {
           jenis_akun: String(fd.get('jenis_akun') || akun.jenis_akun),
           id_anggota: idAnggota,
           nomor_rekening: String(fd.get('nomor_rekening') || '').trim() || null,
-          is_private: fd.get('is_private') === 'on',
-          status_aktif: fd.get('status_aktif') === 'on',
-        },
+          },
         currentActorId
       );
       showNeoToast('Detail akun berhasil diperbarui.', { type: 'success' });
@@ -457,10 +447,9 @@ export async function renderAccountDetailPage(
     '<div style="min-width:0; flex:1;">' +
     '<div style="font-size:1.125rem; font-weight:700; display:flex; align-items:center; gap:6px;">' +
     '<span>' + escapeHtml(akun.nama_akun) + '</span>' +
-    (akun.is_private ? '<span class="meta-text" title="Privat">' + uiIcon('lock', 14) + '</span>' : '') +
     '</div>' +
     '<div class="meta-text">' + escapeHtml(akun.jenis_akun) + ' • ' + escapeHtml(ownerName) +
-    (akun.status_aktif === false ? ' • Arsip' : '') + '</div>' +
+    '</div>' +
     '</div>' +
     '</div>' +
     '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; padding-top:10px; border-top:1px solid var(--shadow-dark);">' +
