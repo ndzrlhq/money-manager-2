@@ -529,7 +529,85 @@ export async function renderLainnyaPage(
       (acc, g) => acc + Number(g.nominal_aktual ?? g.estimasi_harga ?? 0),
       0
     );
-    const activeAccounts = accounts.filter((a) => a.status_aktif !== false && a.jenis_akun !== 'Kartu Kredit');
+    const totalEstimasiAll = groceries.reduce(
+      (acc, g) => acc + Number(g.estimasi_harga ?? 0),
+      0
+    );
+    const activeAccounts = accounts
+      .filter((a) => a.status_aktif !== false && a.jenis_akun !== 'Kartu Kredit')
+      .sort((a, b) => String(a.nama_akun || '').localeCompare(String(b.nama_akun || ''), 'id'));
+
+    const catById = new Map(categories.map((c) => [c.id_kategori, c]));
+    const rootGroups = new Map();
+
+    for (const item of groceries) {
+      const cat = catById.get(item.id_kategori);
+      const isSub = Boolean(cat && cat.parent_id && catById.has(cat.parent_id));
+      const rootCat = isSub ? catById.get(cat.parent_id) : cat;
+      const rootId = rootCat ? rootCat.id_kategori : '__lainnya__';
+      const rootName = rootCat ? rootCat.nama_kategori : 'Lainnya';
+      const subId = isSub ? cat.id_kategori : '__direct__';
+      const subName = isSub ? cat.nama_kategori : '';
+
+      if (!rootGroups.has(rootId)) {
+        rootGroups.set(rootId, { id: rootId, name: rootName, subs: new Map() });
+      }
+      const rg = rootGroups.get(rootId);
+      if (!rg.subs.has(subId)) {
+        rg.subs.set(subId, { id: subId, name: subName, items: [] });
+      }
+      rg.subs.get(subId).items.push(item);
+    }
+
+    const sortedRoots = [...rootGroups.values()].sort((a, b) =>
+      String(a.name).localeCompare(String(b.name), 'id')
+    );
+
+    const renderGroceryItemRow = (item) =>
+      '<div class="tx-row" style="align-items:center; gap:10px; padding:10px 0;">' +
+      '<input type="checkbox" data-check-id="' + escapeHtml(item.id_item) + '" ' + (item.is_checked ? 'checked' : '') + ' style="width:20px; height:20px; flex-shrink:0;" />' +
+      '<div class="tx-body" style="min-width:0;">' +
+      '<div class="tx-title">' + escapeHtml(item.nama_barang) + ' (' + escapeHtml(item.jumlah) + ')</div>' +
+      '<div class="meta-text">' + (item.is_rutin ? 'Rutin' : 'Sekali beli') + ' • Est ' + formatRupiah(item.estimasi_harga) + '</div>' +
+      '</div>' +
+      '<div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0;">' +
+      '<input class="neo-input tabular-nums" type="text" data-currency="idr" data-aktual-id="' + escapeHtml(item.id_item) + '" value="' + escapeHtml(formatRupiahDigits(item.nominal_aktual ?? item.estimasi_harga ?? 0)) + '" style="width:108px; min-height:36px; padding:4px 8px; font-size:0.8125rem;" />' +
+      '<button type="button" data-del-grocery="' + escapeHtml(item.id_item) + '" style="border:none; background:transparent; color:var(--expense, #dc2626); font-size:0.72rem; cursor:pointer; padding:0;">Hapus</button>' +
+      '</div>' +
+      '</div>';
+
+    const groupedHtml = sortedRoots
+      .map((rg) => {
+        const sortedSubs = [...rg.subs.values()].sort((a, b) =>
+          String(a.name).localeCompare(String(b.name), 'id')
+        );
+        const subBlocks = sortedSubs
+          .map((sg) => {
+            const sortedItems = [...sg.items].sort((a, b) =>
+              String(a.nama_barang || '').localeCompare(String(b.nama_barang || ''), 'id')
+            );
+            const subHeader = sg.name
+              ? '<div class="meta-text" style="font-weight:700; font-size:0.78rem; margin:8px 0 2px; padding-left:4px;">' +
+                escapeHtml(sg.name) +
+                '</div>'
+              : '';
+            return subHeader + '<div class="tx-list">' + sortedItems.map(renderGroceryItemRow).join('') + '</div>';
+          })
+          .join('');
+
+        return (
+          '<section class="neo-card" style="display:flex; flex-direction:column; gap:6px;">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:4px; border-bottom:1px solid color-mix(in srgb, var(--shadow-dark) 22%, transparent);">' +
+          '<strong style="font-size:0.9rem;">' + escapeHtml(rg.name) + '</strong>' +
+          '<span class="meta-text tabular-nums">' +
+          [...rg.subs.values()].reduce((acc, sg) => acc + sg.items.length, 0) + ' item' +
+          '</span>' +
+          '</div>' +
+          subBlocks +
+          '</section>'
+        );
+      })
+      .join('');
 
     container.innerHTML =
       '<div class="app-shell">' +
@@ -537,37 +615,27 @@ export async function renderLainnyaPage(
       '<button type="button" class="neo-btn neo-btn-amber" data-add="grocery" style="width:100%;">+ Tambah Item</button>' +
       (groceries.length === 0
         ? '<section class="neo-card"><div class="meta-text">Daftar belanja masih kosong.</div></section>'
-        : '<section class="neo-card"><div class="tx-list">' +
-          groceries
-            .map(
-              (item) =>
-                '<div class="tx-row">' +
-                '<input type="checkbox" data-check-id="' + item.id_item + '" ' + (item.is_checked ? 'checked' : '') + ' style="width:20px; height:20px;" />' +
-                '<div class="tx-body">' +
-                '<div class="tx-title">' + escapeHtml(item.nama_barang) + ' (' + escapeHtml(item.jumlah) + ')</div>' +
-                '<div class="meta-text">' + (item.is_rutin ? 'Rutin' : 'Sekali beli') + ' • Est ' + formatRupiah(item.estimasi_harga) + '</div>' +
-                '</div>' +
-                '<input class="neo-input tabular-nums" type="text" data-currency="idr" data-aktual-id="' + item.id_item + '" value="' + escapeHtml(formatRupiahDigits(item.nominal_aktual ?? item.estimasi_harga ?? 0)) + '" style="width:110px; min-height:38px; padding:4px 8px;" />' +
-                '</div>'
-            )
-            .join('') +
-          '</div></section>' +
+        : '<section class="neo-card" style="display:flex; justify-content:space-between; align-items:center;">' +
+          '<span class="meta-text">Total Estimasi Daftar (' + groceries.length + ' item)</span>' +
+          '<strong class="tabular-nums">' + formatRupiah(totalEstimasiAll) + '</strong>' +
+          '</section>' +
+          groupedHtml +
           '<section class="neo-card" style="display:flex; flex-direction:column; gap:10px;">' +
           '<div style="display:flex; justify-content:space-between;"><span class="meta-text">Total Struk Tercentang</span><strong class="tabular-nums">' + formatRupiah(totalChecked) + '</strong></div>' +
           '<select class="neo-input" data-role="checkout-akun" data-searchable="true" data-search-placeholder="Cari akun atau pemilik...">' +
           activeAccounts
             .map(
               (a) =>
-                '<option value="' + a.id_akun + '" data-logo-name="' + escapeHtml(a.nama_akun) + '" data-logo-type="' + escapeHtml(a.jenis_akun) + '">' +
-                  escapeHtml(a.nama_akun) +
-                  (memberMap.has(a.id_anggota)
-                    ? ' • ' + escapeHtml(memberMap.get(a.id_anggota))
-                    : '') +
+                '<option value="' + escapeHtml(a.id_akun) + '" data-logo-name="' + escapeHtml(a.nama_akun) + '" data-logo-type="' + escapeHtml(a.jenis_akun) + '">' +
+                escapeHtml(a.nama_akun) +
+                (memberMap.has(a.id_anggota)
+                  ? ' • ' + escapeHtml(memberMap.get(a.id_anggota))
+                  : '') +
                 '</option>'
             )
             .join('') +
           '</select>' +
-          '<button type="button" class="neo-btn neo-btn-amber" data-role="checkout" ' + (checkedItems.length === 0 || activeAccounts.length === 0 ? 'disabled' : '') + '>Checkout (' + checkedItems.length + ')</button>' +
+          '<button type="button" class="neo-btn neo-btn-amber" data-role="checkout" ' + (checkedItems.length === 0 || activeAccounts.length === 0 ? 'disabled' : '') + '>Belanja (' + checkedItems.length + ')</button>' +
           '</section>') +
       '</div>';
 
@@ -581,6 +649,12 @@ export async function renderLainnyaPage(
     for (const inp of container.querySelectorAll('[data-aktual-id]')) {
       inp.addEventListener('change', async () => {
         await localUpdate('groceries', inp.dataset.aktualId, { nominal_aktual: parseRupiahInput(inp.value) }, currentActorId);
+        rerender();
+      });
+    }
+    for (const btn of container.querySelectorAll('[data-del-grocery]')) {
+      btn.addEventListener('click', async () => {
+        await localSoftDelete('groceries', btn.dataset.delGrocery, currentActorId);
         rerender();
       });
     }
@@ -621,7 +695,14 @@ export async function renderLainnyaPage(
 
       for (const item of checkedItems) {
         if (item.is_rutin) {
-          await localUpdate('groceries', item.id_item, { is_checked: false, nominal_aktual: null }, currentActorId);
+          const lastActual = Number(item.nominal_aktual ?? 0);
+          const nextEstimate = lastActual > 0 ? lastActual : Number(item.estimasi_harga ?? 0);
+          await localUpdate(
+            'groceries',
+            item.id_item,
+            { is_checked: false, estimasi_harga: nextEstimate, nominal_aktual: null },
+            currentActorId
+          );
         } else {
           await localSoftDelete('groceries', item.id_item, currentActorId);
         }

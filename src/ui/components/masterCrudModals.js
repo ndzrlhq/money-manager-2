@@ -451,27 +451,39 @@ export async function openAddGoalModal({ currentActorId = null, onSaved } = {}) 
 
 export async function openAddGroceryModal({ currentActorId = null, onSaved } = {}) {
   const categories = await getActiveRows('kategori');
-  const expCats = categories.filter((c) => c.tipe === 'Pengeluaran');
+  const expCats = categories
+    .filter((c) => c.tipe === 'Pengeluaran')
+    .sort((a, b) => String(a.nama_kategori || '').localeCompare(String(b.nama_kategori || ''), 'id'));
 
   openGenericModal({
     title: 'Tambah Item Groceries',
     fieldsHtml:
-      '<input class="neo-input" name="nama_barang" placeholder="Nama barang (mis. Beras 5kg) *" />' +
-      '<input class="neo-input" name="jumlah" placeholder="Jumlah (mis. 1 sak, 2 pack)" value="1" />' +
-      '<input class="neo-input tabular-nums" type="text" data-currency="idr" name="estimasi_harga" placeholder="Estimasi harga (Rp)" value="0" />' +
+      '<div style="display:flex; flex-direction:column; gap:6px; padding-bottom:10px; border-bottom:1px solid color-mix(in srgb, var(--shadow-dark) 22%, transparent);">' +
+      '<div class="meta-text" style="font-weight:700; font-size:0.78rem;">Batch 1 • Kategori Belanja</div>' +
+      '<label class="meta-text">Kategori *</label>' +
       '<select class="neo-input" name="id_kategori" data-searchable="true" data-search-placeholder="Cari kategori...">' +
       '<option value="">-- Pilih kategori --</option>' +
       buildCategoryOptionsHtml(expCats) +
       '</select>' +
-      '<label style="display:flex; align-items:center; gap:8px; font-size:0.875rem;">' +
+      '</div>' +
+      '<div style="display:flex; flex-direction:column; gap:8px; padding-top:4px;">' +
+      '<div class="meta-text" style="font-weight:700; font-size:0.78rem;">Batch 2 • Detail Barang</div>' +
+      '<label class="meta-text">Nama Barang *</label>' +
+      '<input class="neo-input" name="nama_barang" placeholder="Mis. Beras 5kg" />' +
+      '<label class="meta-text">Jumlah</label>' +
+      '<input class="neo-input" name="jumlah" placeholder="Mis. 1 sak, 2 pack" value="1" />' +
+      '<label class="meta-text">Total Estimasi Harga (Rp)</label>' +
+      '<input class="neo-input tabular-nums" type="text" data-currency="idr" name="estimasi_harga" placeholder="0" value="0" />' +
+      '<label style="display:flex; align-items:center; gap:8px; font-size:0.875rem; margin-top:2px;">' +
       '<input type="checkbox" name="is_rutin" checked style="width:18px; height:18px;" />' +
-      '<span>Barang rutin (otomatis di-uncheck saat Checkout)</span>' +
-      '</label>',
+      '<span>Barang rutin (estimasi otomatis update dari harga aktual terakhir)</span>' +
+      '</label>' +
+      '</div>',
     onSubmit: async (fd) => {
-      const nama = String(fd.get('nama_barang') || '').trim();
       const idKat = String(fd.get('id_kategori') || '');
-      if (!nama) throw new Error('Nama barang wajib diisi.');
+      const nama = String(fd.get('nama_barang') || '').trim();
       if (!idKat) throw new Error('Kategori belanja wajib dipilih.');
+      if (!nama) throw new Error('Nama barang wajib diisi.');
       const row = await localInsert(
         'groceries',
         {

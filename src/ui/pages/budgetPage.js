@@ -10,6 +10,72 @@ let activeSubTab = 'aktif'; // 'aktif' | 'mendatang' | 'lewat'
 let selectedPeriodId = null;
 const expandedKatIds = new Set();
 const expandedSubIds = new Set();
+let hideBudgetPage = true;
+const CHART_COLORS = [
+  '#2E7D6B',
+  '#F2B84B',
+  '#E05A5A',
+  '#4A90D9',
+  '#8B6CE8',
+  '#E67E22',
+  '#27AE60',
+  '#7F8C8D',
+];
+
+function buildPieChartHtml(title, items, totalVal, maskFn) {
+  const nonZero = items
+    .filter((i) => i.value > 0)
+    .sort((a, b) => b.value - a.value);
+
+  if (nonZero.length === 0 || totalVal <= 0) {
+    return (
+      '<div style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:8px;">' +
+      '<div style="font-size:0.8125rem; font-weight:700; text-align:center;">' + escapeHtml(title) + '</div>' +
+      '<div style="width:110px; height:110px; border-radius:50%; background:var(--bg-surface); box-shadow:var(--neo-inset-sm); display:grid; place-items:center;">' +
+      '<span class="meta-text" style="font-size:0.72rem;">Belum ada</span>' +
+      '</div>' +
+      '</div>'
+    );
+  }
+
+  let accPct = 0;
+  const stops = nonZero.map((it, idx) => {
+    const color = CHART_COLORS[idx % CHART_COLORS.length];
+    const pct = (it.value / totalVal) * 100;
+    const start = accPct;
+    accPct += pct;
+    return color + ' ' + start.toFixed(1) + '% ' + accPct.toFixed(1) + '%';
+  });
+
+  const legend = nonZero
+    .slice(0, 5)
+    .map((it, idx) => {
+      const color = CHART_COLORS[idx % CHART_COLORS.length];
+      const pct = Math.round((it.value / totalVal) * 100);
+      return (
+        '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:0.72rem; width:100%;">' +
+        '<span style="display:inline-flex; align-items:center; gap:5px; min-width:0;">' +
+        '<span style="width:8px; height:8px; border-radius:50%; flex-shrink:0; background:' + color + ';"></span>' +
+        '<span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(it.label) + '</span>' +
+        '</span>' +
+        '<strong class="tabular-nums" style="flex-shrink:0;">' + pct + '%</strong>' +
+        '</div>'
+      );
+    })
+    .join('');
+
+  return (
+    '<div style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:10px;">' +
+    '<div style="font-size:0.8125rem; font-weight:700; text-align:center;">' + escapeHtml(title) + '</div>' +
+    '<div style="width:124px; height:124px; border-radius:50%; background:conic-gradient(' + stops.join(', ') + '); box-shadow:var(--neo-raised-sm); display:grid; place-items:center;">' +
+    '<div style="width:84px; height:84px; border-radius:50%; background:var(--bg-surface); box-shadow:var(--neo-inset-sm); display:grid; place-items:center; padding:4px; text-align:center;">' +
+    '<strong class="tabular-nums" style="font-size:0.62rem; line-height:1.1; white-space:nowrap;">' + maskFn(formatRupiah(totalVal)) + '</strong>' +
+    '</div>' +
+    '</div>' +
+    '<div style="display:flex; flex-direction:column; gap:4px; width:100%;">' + legend + '</div>' +
+    '</div>'
+  );
+}
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -218,6 +284,20 @@ export async function renderBudgetPage(
         '</select>'
       : '';
 
+  const maskVal = (text) => (hideBudgetPage ? 'Rp •••••••' : text);
+  const budgetPieHtml = buildPieChartHtml(
+    'Pembagian Total Budget',
+    summary.kategoriTree.map((k) => ({ label: k.nama_kategori, value: Number(k.total_budget || 0) })),
+    Number(summary.grandTotalBudget || 0),
+    maskVal
+  );
+  const realPieHtml = buildPieChartHtml(
+    'Realisasi Terpakai',
+    summary.kategoriTree.map((k) => ({ label: k.nama_kategori, value: Number(k.realisasi || 0) })),
+    Number(summary.totalRealisasi || 0),
+    maskVal
+  );
+  
   const rerender = () =>
     renderBudgetPage(container, { currentActorId, theme, onToggleTheme, onAfterMutate });
 
@@ -346,34 +426,79 @@ export async function renderBudgetPage(
     (activePeriode?.is_closed ? ' • Tutup Buku ' + uiIcon('lock', 13) : '') +
     '</div>' +
     '</div>' +
+    '<div style="display:flex; align-items:center; gap:8px;">' +
+    '<button type="button" class="neo-btn-icon ' + (hideBudgetPage ? 'is-active' : '') + '" data-role="toggle-budget-page-eye" aria-label="Sembunyikan Nominal">' +
+    uiIcon(hideBudgetPage ? 'eyeOff' : 'eye', 18) +
+    '</button>' +
     '<button type="button" class="theme-switch" data-role="theme" aria-label="Ganti Tema">' +
     '<span class="theme-switch-thumb">' + uiIcon(theme === 'dark' ? 'moon' : 'sun', 14) + '</span>' +
     '</button>' +
+    '</div>' +
     '</header>' +
     '<div style="display:flex; gap:10px;">' + subTabsHtml + '</div>' +
     periodPickerHtml +
     (activePeriode
-      ? '<section class="neo-card" style="display:flex; flex-direction:column; gap:10px;">' +
-        '<div style="display:flex; justify-content:space-between; align-items:center;">' +
-        '<span class="meta-text">Estimasi Pemasukkan</span>' +
-        '<strong class="tabular-nums amount-income">' + formatRupiah(summary.totalEstimasiPemasukkan) + '</strong>' +
-        '</div>' +
-        '<div style="display:flex; justify-content:space-between; align-items:center;">' +
-        '<span class="meta-text">Grand Total Budget</span>' +
-        '<strong class="tabular-nums">' + formatRupiah(summary.grandTotalBudget) + '</strong>' +
-        '</div>' +
-        '<div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid var(--shadow-dark);">' +
-        '<span class="meta-text">Batas Aman (Selisih)</span>' +
-        '<strong class="tabular-nums ' + (summary.selisihEstimasi < 0 ? 'amount-expense' : 'amount-income') + '">' + formatRupiah(summary.selisihEstimasi) + '</strong>' +
-        '</div>' +
-        '<button type="button" class="neo-btn ' + (activePeriode.is_closed ? '' : 'neo-btn-amber') + '" data-role="toggle-close">' +
-        (activePeriode.is_closed ? 'Buka Kembali Periode' : 'Tutup Buku Periode Ini') +
-        '</button>' +
+      ? (() => {
+          const est = Number(summary.totalEstimasiPemasukkan || 0);
+          const bud = Number(summary.grandTotalBudget || 0);
+          const real = Number(summary.totalRealisasi || 0);
+          const maxBar = Math.max(1, est, bud, real);
+          const pctBar = (v) => Math.min(100, Math.round((v / maxBar) * 100));
+          const realOver = bud > 0 && real > bud;
+          return (
+            '<section class="neo-card" style="display:flex; flex-direction:column; gap:12px;">' +
+            '<div style="display:flex; flex-direction:column; gap:4px;">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+            '<span class="meta-text">Estimasi Pemasukkan</span>' +
+            '<strong class="tabular-nums amount-income">' + maskVal(formatRupiah(est)) + '</strong>' +
+            '</div>' +
+            '<div class="neo-progress-track"><div class="neo-progress-fill" style="width:' + pctBar(est) + '%; background:var(--income-text);"></div></div>' +
+            '</div>' +
+            '<div style="display:flex; flex-direction:column; gap:4px;">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+            '<span class="meta-text">Grand Total Budget</span>' +
+            '<strong class="tabular-nums">' + maskVal(formatRupiah(bud)) + '</strong>' +
+            '</div>' +
+            '<div class="neo-progress-track"><div class="neo-progress-fill" style="width:' + pctBar(bud) + '%; background:var(--brand-amber);"></div></div>' +
+            '</div>' +
+            '<div style="display:flex; flex-direction:column; gap:4px;">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+            '<span class="meta-text">Realisasi Terpakai</span>' +
+            '<strong class="tabular-nums ' + (realOver ? 'amount-expense' : '') + '">' + maskVal(formatRupiah(real)) + '</strong>' +
+            '</div>' +
+            '<div class="neo-progress-track"><div class="neo-progress-fill" style="width:' + pctBar(real) + '%; background:' + (realOver ? 'var(--expense-text)' : 'var(--brand-forest)') + ';"></div></div>' +
+            '</div>' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid var(--shadow-dark);">' +
+            '<span class="meta-text">Saldo Bebas</span>' +
+            '<strong class="tabular-nums ' + (summary.selisihEstimasi < 0 ? 'amount-expense' : 'amount-income') + '">' + maskVal(formatRupiah(summary.selisihEstimasi)) + '</strong>' +
+            '</div>' +
+            (activePeriode.is_closed
+              ? '<button type="button" class="neo-btn" data-role="toggle-close">Buka Kembali Periode</button>'
+              : new Date() > new Date(activePeriode.tgl_selesai)
+              ? '<button type="button" class="neo-btn neo-btn-amber" data-role="hold-close-period" style="position:relative; overflow:hidden;">' +
+                '<span data-role="hold-close-fill" style="position:absolute; left:0; top:0; bottom:0; width:0%; background:rgba(24,32,29,0.22); pointer-events:none;"></span>' +
+                '<span style="position:relative; z-index:1;">Tahan untuk Tutup Buku</span>' +
+                '</button>'
+              : '<div class="meta-text" style="text-align:center;">Periode masih berjalan — Tutup Buku aktif setelah periode berakhir.</div>') +
+            '</section>'
+          );
+        })()
+      : '') +
+    (activePeriode
+      ? '<section class="neo-card" style="display:flex; gap:14px; align-items:flex-start;">' +
+        budgetPieHtml +
+        '<div style="width:1px; align-self:stretch; background:color-mix(in srgb, var(--shadow-dark) 45%, transparent);"></div>' +
+        realPieHtml +
         '</section>'
       : '') +
     treeHtml +
     '</div>';
 
+  container.querySelector('[data-role="toggle-budget-page-eye"]')?.addEventListener('click', () => {
+    hideBudgetPage = !hideBudgetPage;
+    rerender();
+  });
+  
   container.querySelector('[data-role="theme"]')?.addEventListener('click', () => {
     if (onToggleTheme) onToggleTheme();
   });
@@ -441,6 +566,46 @@ export async function renderBudgetPage(
       else expandedSubIds.add(id);
       rerender();
     });
+  }
+
+  const holdCloseBtn = container.querySelector('[data-role="hold-close-period"]');
+  const holdCloseFill = container.querySelector('[data-role="hold-close-fill"]');
+  if (holdCloseBtn) {
+    let closeTimer = null;
+    const startHoldClose = () => {
+      if (holdCloseFill) {
+        holdCloseFill.style.transition = 'width 1s linear';
+        holdCloseFill.style.width = '100%';
+      }
+      closeTimer = setTimeout(async () => {
+        if (!activePeriode) return;
+        await localUpdate(
+          'periode_budget',
+          activePeriode.id_periode,
+          { is_closed: true, closed_at: new Date().toISOString() },
+          currentActorId
+        );
+        showNeoToast('Periode "' + activePeriode.nama_periode + '" berhasil dikunci (Tutup Buku).', {
+          type: 'success',
+        });
+        if (onAfterMutate) await onAfterMutate();
+        rerender();
+      }, 1000);
+    };
+    const cancelHoldClose = () => {
+      if (closeTimer) {
+        clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+      if (holdCloseFill) {
+        holdCloseFill.style.transition = 'width 0.15s ease';
+        holdCloseFill.style.width = '0%';
+      }
+    };
+    holdCloseBtn.addEventListener('pointerdown', startHoldClose);
+    holdCloseBtn.addEventListener('pointerup', cancelHoldClose);
+    holdCloseBtn.addEventListener('pointerleave', cancelHoldClose);
+    holdCloseBtn.addEventListener('pointercancel', cancelHoldClose);
   }
 
   container.querySelector('[data-role="toggle-close"]')?.addEventListener('click', async () => {
