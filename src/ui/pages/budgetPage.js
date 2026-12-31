@@ -97,7 +97,8 @@ function renderBillItemsHtml(items = [], emptyText = '') {
         '</div>'
       : '';
   }
-  return items
+  return [...items]
+    .sort((a, b) => String(a.nama_tagihan || '').localeCompare(String(b.nama_tagihan || ''), 'id'))
     .map((item) => {
       const badge = item.is_ditunda
         ? '<span class="meta-text" style="color:var(--brand-amber);">Ditunda</span>'
@@ -302,7 +303,8 @@ export async function renderBudgetPage(
   const treeHtml =
     summary.kategoriTree.length === 0
       ? '<section class="neo-card"><div class="meta-text">Belum ada kategori pengeluaran/cicilan atau periode budget.</div></section>'
-      : summary.kategoriTree
+      : [...summary.kategoriTree]
+          .sort((a, b) => String(a.nama_kategori || '').localeCompare(String(b.nama_kategori || ''), 'id'))
           .map((kat) => {
             const pct =
               kat.total_budget > 0
@@ -341,7 +343,7 @@ export async function renderBudgetPage(
                   '</div>' +
                   '<div class="meta-text tabular-nums">Terpakai ' + formatRupiah(sub.realisasi) + ' • ' + billCount + ' tagihan</div>' +
                   (subManual > 0
-                    ? '<div class="meta-text tabular-nums" style="color:var(--text-primary); font-weight:600; background:var(--bg-surface); box-shadow:var(--neo-raised-sm); padding:2px 8px; border-radius:8px; display:inline-block; margin-top:4px;">Input manual:' + formatRupiah(subManual) + '</div>'
+                    ? '<div class="meta-text tabular-nums" style="color:var(--text-primary); font-weight:600; background:var(--bg-surface); box-shadow:var(--neo-raised-sm); padding:2px 8px; border-radius:8px; display:inline-block; margin-top:4px;">Input manual: ' + formatRupiah(subManual) + '</div>'
                     : '') +
                   '</div>' +
                   '</div>' +

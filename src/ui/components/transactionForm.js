@@ -34,7 +34,15 @@ function toLocalDateTimeInput(isoOrYmd) {
 }
 
 function buildAccountOptions(accounts, memberMap, selectedValue = '') {
-  return accounts
+  return [...accounts]
+    .sort((a, b) => {
+      const byName = String(a.nama_akun || '').localeCompare(String(b.nama_akun || ''), 'id');
+      if (byName !== 0) return byName;
+      return String(memberMap.get(a.id_anggota) || '').localeCompare(
+        String(memberMap.get(b.id_anggota) || ''),
+        'id'
+      );
+    })
     .map((a) => {
       const owner = memberMap.get(a.id_anggota);
       const label = a.nama_akun + (owner ? ' • ' + owner : '');
@@ -57,7 +65,9 @@ function buildAccountOptions(accounts, memberMap, selectedValue = '') {
 }
 
 function buildHierarchicalCategoryOptions(categories, selectedValue = '') {
-  const roots = categories.filter((c) => !c.parent_id);
+  const byName = (a, b) =>
+    String(a.nama_kategori || '').localeCompare(String(b.nama_kategori || ''), 'id');
+  const roots = categories.filter((c) => !c.parent_id).sort(byName);
   const childrenByParent = new Map();
   const rootIds = new Set(roots.map((r) => r.id_kategori));
 
@@ -70,15 +80,16 @@ function buildHierarchicalCategoryOptions(categories, selectedValue = '') {
   const ordered = [];
   for (const r of roots) {
     ordered.push({ ...r, _isSub: false });
-    const subs = childrenByParent.get(r.id_kategori) || [];
+    const subs = (childrenByParent.get(r.id_kategori) || []).sort(byName);
     for (const s of subs) {
       ordered.push({ ...s, _isSub: true });
     }
   }
-  for (const c of categories) {
-    if (c.parent_id && !rootIds.has(c.parent_id)) {
-      ordered.push({ ...c, _isSub: true });
-    }
+  const orphans = categories
+    .filter((c) => c.parent_id && !rootIds.has(c.parent_id))
+    .sort(byName);
+  for (const c of orphans) {
+    ordered.push({ ...c, _isSub: true });
   }
 
   return ordered
@@ -146,7 +157,9 @@ export async function openTransactionForm({
     (a) => a.status_aktif !== false
   );
   const activeCategories = categoriesRaw.filter((c) => c.status_app !== 'Non Aktif');
-  const activeGoals = goals.filter((g) => g.status !== 'Selesai');
+  const activeGoals = goals
+    .filter((g) => g.status !== 'Selesai')
+    .sort((a, b) => String(a.nama_goal || '').localeCompare(String(b.nama_goal || ''), 'id'));
   const memberMap = new Map(members.map((m) => [m.id_anggota, m.nama]));
   const billMap = new Map(bills.map((b) => [b.id_tagihan, b]));
 

@@ -435,7 +435,9 @@ export async function renderLainnyaPage(
   }
 
   if (activeSection === 'goals') {
-    const computed = calculateComputedGoals(goals, transactions);
+    const computed = [...calculateComputedGoals(goals, transactions)].sort((a, b) =>
+      String(a.nama_goal || '').localeCompare(String(b.nama_goal || ''), 'id')
+    );
     container.innerHTML =
       '<div class="app-shell">' +
       headerHtml('Goals Tabungan', theme, true) +
@@ -722,7 +724,8 @@ export async function renderLainnyaPage(
       (links.length === 0
         ? '<section class="neo-card"><div class="meta-text">Belum ada tautan penting tersimpan.</div></section>'
         : '<div class="tx-list">' +
-          links
+          [...links]
+            .sort((a, b) => String(a.judul || '').localeCompare(String(b.judul || ''), 'id'))
             .map(
               (l) =>
                 '<section class="neo-card" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">' +
