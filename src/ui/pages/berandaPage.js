@@ -36,6 +36,7 @@ let selectedBudgetCategoryId = 'all';
 let hideBalance = true;
 let hideBudget = true;
 let budgetSearchQuery = '';
+let accountSearchQuery = '';
 let heatmapIncludeBills = false;
 
 let showSaldoDetail = false;
@@ -239,7 +240,13 @@ export async function renderBerandaPage(
       filterState.accountTypes.has(a.jenis_akun) ||
       (filterState.accountTypes.has('Lainnya') &&
         (a.jenis_akun === 'Tabungan' || a.jenis_akun === 'Kartu Kredit'));
-    return ownerOk && typeOk;
+    const aq = accountSearchQuery.trim().toLowerCase();
+    const searchOk =
+      !aq ||
+      (a.nama_akun || '').toLowerCase().includes(aq) ||
+      (a.jenis_akun || '').toLowerCase().includes(aq) ||
+      (memberMap.get(a.id_anggota) || '').toLowerCase().includes(aq);
+    return ownerOk && typeOk && searchOk;
   });
 
   const { aktif: activePeriode } = classifyPeriods(periods);
@@ -552,10 +559,7 @@ export async function renderBerandaPage(
                 <span class="neo-accordion-chevron">${uiIcon('chevronDown', 14)}</span>
               </div>
               <div class="hero-balance tabular-nums">${maskIfHidden(formatRupiah(totalSaldoAktif))}</div>
-            </div>
-            <button type="button" class="neo-btn-icon ${hideBalance ? 'is-active' : ''}" data-role="toggle-eye" aria-label="Sembunyikan Saldo">
-              ${uiIcon(hideBalance ? 'eyeOff' : 'eye', 18)}
-            </button>
+            </div>            
           </div>
 
           <div class="hero-mini-grid">
@@ -583,6 +587,7 @@ export async function renderBerandaPage(
                 </button>
               </div>
             </div>
+            <input class="neo-input" type="search" data-role="akun-search" placeholder="Cari akun, tipe, atau pemilik..." value="${escapeHtml(accountSearchQuery)}" style="min-height:38px; padding:6px 12px; font-size:0.8125rem;" />
             <div class="chip-row" style="padding:2px 2px 4px;">
               ${members
                 .filter((m) => m.peran !== 'Sistem')
@@ -707,9 +712,6 @@ export async function renderBerandaPage(
                 <div class="meta-text">Saldo Bebas</div>
                 <strong class="tabular-nums ${saldoBebas < 0 ? 'amount-expense' : 'amount-income'}" style="font-size:1rem;">${maskBudgetIfHidden(formatRupiah(saldoBebas))}</strong>
               </div>
-              <button type="button" class="neo-btn-icon ${hideBudget ? 'is-active' : ''}" data-role="toggle-budget-eye" aria-label="Sembunyikan Budget">
-                ${uiIcon(hideBudget ? 'eyeOff' : 'eye', 18)}
-              </button>
             </div>
           </div>
 
@@ -773,7 +775,7 @@ export async function renderBerandaPage(
                             <div class="budget-tree-children">
                               ${
                                 k.input_user > 0 && hasL1Children
-                                  ? `<div class="meta-text tabular-nums">Input manual: <strong>${formatRupiah(k.input_user)}</strong></div>`
+                                  ? `<div class="tabular-nums" style="font-size:0.75rem; font-weight:600; color:var(--text-primary); padding:4px 8px; border-radius:8px; background:var(--bg-surface); box-shadow:var(--neo-raised-sm); align-self:flex-start;">Input manual: <strong>${formatRupiah(k.input_user)}</strong></div>`
                                   : ''
                               }
                               ${
@@ -805,7 +807,7 @@ export async function renderBerandaPage(
                                               <div class="budget-tree-children">
                                                 ${
                                                   sub.input_user > 0 && subBills.length > 0
-                                                    ? `<div class="meta-text tabular-nums">Input manual: <strong>${formatRupiah(sub.input_user)}</strong></div>`
+                                                    ? `<div class="tabular-nums" style="font-size:0.75rem; font-weight:600; color:var(--text-primary); padding:4px 8px; border-radius:8px; background:var(--bg-surface); box-shadow:var(--neo-raised-sm); align-self:flex-start;">Input manual: <strong>${formatRupiah(sub.input_user)}</strong></div>`
                                                     : ''
                                                 }
                                                 ${
@@ -999,7 +1001,14 @@ export async function renderBerandaPage(
 
         <div style="display:flex; flex-direction:column; gap:10px; padding:12px 18px 18px; border-top:1px solid rgba(0,0,0,0.06);">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <strong class="tabular-nums" style="font-size:0.875rem;">${escapeHtml(formatShortDateYmd(selectedCalDate))}</strong>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <strong class="tabular-nums" style="font-size:0.875rem;">${escapeHtml(formatShortDateYmd(selectedCalDate))}</strong>
+              ${
+                selectedCalDate !== todayYmd
+                  ? '<button type="button" class="neo-chip" data-role="cal-today" style="min-height:28px; padding:0 10px; font-size:0.72rem;">Hari Ini</button>'
+                  : ''
+              }
+            </div>
             ${
               isSelDateClosed
                 ? `<span class="meta-text" style="display:inline-flex;align-items:center;gap:4px;">${uiIcon('lock', 13)} Tutup Buku</span>`
@@ -1067,11 +1076,6 @@ export async function renderBerandaPage(
   });
 
   // Card 1: Total Saldo Aktif
-  container.querySelector('[data-role="toggle-eye"]')?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    hideBalance = !hideBalance;
-    rerender();
-  });
   container.querySelector('[data-role="toggle-saldo-card"]')?.addEventListener('click', () => {
     showSaldoDetail = !showSaldoDetail;
     rerender();
@@ -1090,9 +1094,22 @@ export async function renderBerandaPage(
       rerender();
     });
   }
+  container.querySelector('[data-role="akun-search"]')?.addEventListener('input', async (e) => {
+    accountSearchQuery = e.target.value;
+    const pos = e.target.selectionStart ?? accountSearchQuery.length;
+    await rerender();
+    const nextInput = container.querySelector('[data-role="akun-search"]');
+    if (nextInput) {
+      nextInput.focus();
+      try {
+        nextInput.setSelectionRange(pos, pos);
+      } catch {}
+    }
+  });
   container.querySelector('[data-role="reset-akun-filter"]')?.addEventListener('click', (e) => {
     e.stopPropagation();
     filterState = createEmptyFilterState();
+    accountSearchQuery = '';
     rerender();
   });
   for (const row of container.querySelectorAll('[data-open-account]')) {
@@ -1103,11 +1120,6 @@ export async function renderBerandaPage(
   }
 
   // Card 2: Budget
-  container.querySelector('[data-role="toggle-budget-eye"]')?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    hideBudget = !hideBudget;
-    rerender();
-  });
   container.querySelector('[data-role="toggle-budget-card"]')?.addEventListener('click', () => {
     showBudgetDetail = !showBudgetDetail;
     rerender();
@@ -1187,6 +1199,10 @@ export async function renderBerandaPage(
       rerender();
     });
   }
+  container.querySelector('[data-role="cal-today"]')?.addEventListener('click', () => {
+    selectedCalDate = todayYmd;
+    rerender();
+  });
   container.querySelector('[data-role="cal-quick-add"]')?.addEventListener('click', () => {
     if (onQuickAddDate) onQuickAddDate(selectedCalDate);
   });

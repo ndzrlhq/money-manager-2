@@ -78,8 +78,16 @@ function openGenericModal({ title, fieldsHtml, submitLabel = 'Simpan', onSubmit 
     '<form data-role="crud-form" novalidate style="display:flex; flex-direction:column; gap:12px;">' +
     fieldsHtml +
     '<div class="neo-feedback is-error" data-role="error"></div>' +
+    '<label style="display:flex; align-items:center; gap:8px; font-size:0.8125rem; color:var(--text-secondary);">' +
+    '<input type="checkbox" data-role="keep-open" style="width:16px; height:16px;" />' +
+    '<span>Tetap buka form setelah simpan (input berulang)</span>' +
+    '</label>' +
     '<button type="submit" class="neo-btn neo-btn-amber">' +
     escapeHtml(submitLabel) +
+    '</button>' +
+    '<button type="button" class="neo-btn" data-role="hold-close" style="position:relative; overflow:hidden;">' +
+    '<span data-role="hold-fill" style="position:absolute; left:0; top:0; bottom:0; width:0%; background:color-mix(in srgb, var(--expense-text) 20%, transparent); pointer-events:none;"></span>' +
+    '<span style="position:relative; z-index:1;">Tahan untuk Tutup</span>' +
     '</button>' +
     '</form>' +
     '</div>';
@@ -89,9 +97,35 @@ function openGenericModal({ title, fieldsHtml, submitLabel = 'Simpan', onSubmit 
 
   const form = backdrop.querySelector('[data-role="crud-form"]');
   const errEl = backdrop.querySelector('[data-role="error"]');
+  const keepOpenEl = backdrop.querySelector('[data-role="keep-open"]');
+  const holdBtn = backdrop.querySelector('[data-role="hold-close"]');
+  const holdFill = backdrop.querySelector('[data-role="hold-fill"]');
   const close = () => backdrop.remove();
 
   backdrop.querySelector('[data-role="close"]')?.addEventListener('click', close);
+
+  let holdTimer = null;
+  const startHold = () => {
+    if (holdFill) {
+      holdFill.style.transition = 'width 0.65s linear';
+      holdFill.style.width = '100%';
+    }
+    holdTimer = setTimeout(close, 650);
+  };
+  const cancelHold = () => {
+    if (holdTimer) {
+      clearTimeout(holdTimer);
+      holdTimer = null;
+    }
+    if (holdFill) {
+      holdFill.style.transition = 'width 0.15s ease';
+      holdFill.style.width = '0%';
+    }
+  };
+  holdBtn?.addEventListener('pointerdown', startHold);
+  holdBtn?.addEventListener('pointerup', cancelHold);
+  holdBtn?.addEventListener('pointerleave', cancelHold);
+  holdBtn?.addEventListener('pointercancel', cancelHold);
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -99,7 +133,12 @@ function openGenericModal({ title, fieldsHtml, submitLabel = 'Simpan', onSubmit 
     try {
       await onSubmit(new FormData(form));
       showNeoToast(title + ' berhasil disimpan.', { type: 'success' });
-      close();
+      if (keepOpenEl?.checked) {
+        form.reset();
+        keepOpenEl.checked = true;
+      } else {
+        close();
+      }
     } catch (err) {
       errEl.textContent = err?.message || 'Gagal menyimpan data.';
     }
@@ -452,6 +491,7 @@ export async function openAddGroceryModal({ currentActorId = null, onSaved } = {
   });
 }
 
+const MAINTENANCE_ASSET_OPTIONS = ['Kendaraan', 'Rumah', 'Elektronik', 'Furnitur'];
 export async function openAddMaintenanceModal({ currentActorId = null, onSaved } = {}) {
   const categories = await getActiveRows('kategori');
   const expCats = categories.filter((c) => c.tipe === 'Pengeluaran' || c.tipe === 'Cicilan');
@@ -459,20 +499,42 @@ export async function openAddMaintenanceModal({ currentActorId = null, onSaved }
   openGenericModal({
     title: 'Tambah Jadwal Maintenance',
     fieldsHtml:
-      '<input class="neo-input" name="judul" placeholder="Contoh: Ganti oli motor *" />' +
-      '<input class="neo-input" name="kategori_aset" placeholder="Aset (Kendaraan / Rumah / Elektronik)" value="Kendaraan" />' +
+      '<label style="display:flex; flex-direction:column; gap:4px;">' +
+      '<span class="meta-text">Judul Maintenance *</span>' +
+      '<input class="neo-input" name="judul" placeholder="Contoh: Ganti oli motor" />' +
+      '</label>' +
+      '<label style="display:flex; flex-direction:column; gap:4px;">' +
+      '<span class="meta-text">Kategori Aset *</span>' +
+      '<select class="neo-input" name="kategori_aset">' +
+      MAINTENANCE_ASSET_OPTIONS.map(
+        (aset) => '<option value="' + aset + '">' + aset + '</option>'
+      ).join('') +
+      '</select>' +
+      '</label>' +
+      '<label style="display:flex; flex-direction:column; gap:4px;">' +
+      '<span class="meta-text">Tanggal Jatuh Tempo *</span>' +
       '<input class="neo-input tabular-nums" type="date" name="tgl_jatuh_tempo" value="' +
       toLocalYmd(new Date()) +
       '" />' +
-      '<input class="neo-input tabular-nums" type="text" data-currency="idr" name="estimasi_biaya" placeholder="Estimasi biaya (Rp)" value="0" />' +
+      '</label>' +
+      '<label style="display:flex; flex-direction:column; gap:4px;">' +
+      '<span class="meta-text">Estimasi Biaya (Rp)</span>' +
+      '<input class="neo-input tabular-nums" type="text" data-currency="idr" name="estimasi_biaya" placeholder="0" value="0" />' +
+      '</label>' +
+      '<label style="display:flex; flex-direction:column; gap:4px;">' +
+      '<span class="meta-text">Kategori Budget *</span>' +
       '<select class="neo-input" name="id_kategori" data-searchable="true" data-search-placeholder="Cari kategori...">' +
       '<option value="">-- Pilih kategori --</option>' +
       buildCategoryOptionsHtml(expCats) +
       '</select>' +
+      '</label>' +
+      '<label style="display:flex; flex-direction:column; gap:4px;">' +
+      '<span class="meta-text">Jadwal Pengulangan</span>' +
       '<div style="display:flex; gap:8px;">' +
       '<select class="neo-input" name="interval_satuan"><option value="Bulan">Bulan</option><option value="Hari">Hari</option><option value="Sekali">Sekali</option></select>' +
       '<input class="neo-input tabular-nums" type="number" name="interval_nilai" min="1" value="1" style="width:90px;" />' +
-      '</div>',
+      '</div>' +
+      '</label>',
     onSubmit: async (fd) => {
       const judul = String(fd.get('judul') || '').trim();
       const tgl = String(fd.get('tgl_jatuh_tempo') || '').trim();
@@ -511,22 +573,48 @@ export async function openEditMaintenanceModal(agendaRow, { currentActorId = nul
     title: 'Edit Jadwal Maintenance',
     submitLabel: 'Simpan Perubahan',
     fieldsHtml:
-      '<input class="neo-input" name="judul" placeholder="Judul maintenance *" value="' +
+      '<label style="display:flex; flex-direction:column; gap:4px;">' +
+      '<span class="meta-text">Judul Maintenance *</span>' +
+      '<input class="neo-input" name="judul" placeholder="Judul maintenance" value="' +
       escapeHtml(agendaRow.judul) +
       '" />' +
-      '<input class="neo-input" name="kategori_aset" placeholder="Aset" value="' +
-      escapeHtml(agendaRow.kategori_aset || 'Umum') +
-      '" />' +
+      '</label>' +
+      '<label style="display:flex; flex-direction:column; gap:4px;">' +
+      '<span class="meta-text">Kategori Aset *</span>' +
+      '<select class="neo-input" name="kategori_aset">' +
+      MAINTENANCE_ASSET_OPTIONS.map(
+        (aset) =>
+          '<option value="' +
+          aset +
+          '" ' +
+          (agendaRow.kategori_aset === aset ? 'selected' : '') +
+          '>' +
+          aset +
+          '</option>'
+      ).join('') +
+      '</select>' +
+      '</label>' +
+      '<label style="display:flex; flex-direction:column; gap:4px;">' +
+      '<span class="meta-text">Tanggal Jatuh Tempo *</span>' +
       '<input class="neo-input tabular-nums" type="date" name="tgl_jatuh_tempo" value="' +
       escapeHtml(toLocalYmd(agendaRow.tgl_jatuh_tempo)) +
       '" />' +
-      '<input class="neo-input tabular-nums" type="text" data-currency="idr" name="estimasi_biaya" placeholder="Estimasi biaya (Rp)" value="' +
+      '</label>' +
+      '<label style="display:flex; flex-direction:column; gap:4px;">' +
+      '<span class="meta-text">Estimasi Biaya (Rp)</span>' +
+      '<input class="neo-input tabular-nums" type="text" data-currency="idr" name="estimasi_biaya" placeholder="0" value="' +
       escapeHtml(formatRupiahDigits(agendaRow.estimasi_biaya || 0)) +
       '" />' +
+      '</label>' +
+      '<label style="display:flex; flex-direction:column; gap:4px;">' +
+      '<span class="meta-text">Kategori Budget *</span>' +
       '<select class="neo-input" name="id_kategori" data-searchable="true" data-search-placeholder="Cari kategori...">' +
       '<option value="">-- Pilih kategori --</option>' +
       buildCategoryOptionsHtml(expCats, agendaRow.id_kategori || '') +
       '</select>' +
+      '</label>' +
+      '<label style="display:flex; flex-direction:column; gap:4px;">' +
+      '<span class="meta-text">Jadwal Pengulangan</span>' +
       '<div style="display:flex; gap:8px;">' +
       '<select class="neo-input" name="interval_satuan">' +
       ['Bulan', 'Hari', 'Sekali']
@@ -546,6 +634,7 @@ export async function openEditMaintenanceModal(agendaRow, { currentActorId = nul
       Number(agendaRow.interval_nilai || 1) +
       '" style="width:90px;" />' +
       '</div>' +
+      '</label>' +
       '<label style="display:flex; align-items:center; gap:8px; font-size:0.875rem;">' +
       '<input type="checkbox" name="is_completed" ' +
       (agendaRow.is_completed ? 'checked' : '') +

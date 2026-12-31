@@ -1,5 +1,6 @@
 import { getActiveRows } from '../../db/dexieClient.js';
-import { localUpdate, localSoftDelete } from '../../db/outboxQueue.js';
+import { localInsert, localUpdate, localSoftDelete, generateUUID } from '../../db/outboxQueue.js';
+import { findPeriodByDate, toLocalYmd } from '../../domain/budgetEngine.js';
 import { formatRupiah, calculateAccountBalances } from '../../domain/balanceCalculator.js';
 import { enhanceNeoControls, parseRupiahInput } from '../components/neoControls.js';
 import { showNeoToast } from '../components/neoFeedback.js';
@@ -102,9 +103,6 @@ function openEditAkunModal({ akun, members, currentActorId, onSaved }) {
   for (const btn of backdrop.querySelectorAll('[data-role="close"]')) {
     btn.addEventListener('click', close);
   }
-  backdrop.addEventListener('click', (e) => {
-    if (e.target === backdrop) close();
-  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -191,6 +189,14 @@ function openUpdateSaldoModal({ akun, currentActorId, onSaved }) {
   };
 
   input?.addEventListener('input', () => {
+    const raw = String(input.value || '').trim();
+    const isNeg = raw.startsWith('-');
+    const digits = raw.replace(/\D/g, '');
+    input.value = digits
+      ? (isNeg ? '-' : '') + digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+      : isNeg
+      ? '-'
+      : '';
     const val = parseSignedIdr(input.value);
     const diff = val - saldoSaatIni;
     const prefix = diff > 0 ? '+' : '';
@@ -200,9 +206,6 @@ function openUpdateSaldoModal({ akun, currentActorId, onSaved }) {
   for (const btn of backdrop.querySelectorAll('[data-role="close"]')) {
     btn.addEventListener('click', close);
   }
-  backdrop.addEventListener('click', (e) => {
-    if (e.target === backdrop) close();
-  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -217,15 +220,48 @@ function openUpdateSaldoModal({ akun, currentActorId, onSaved }) {
     const saldoBaru = parseSignedIdr(raw);
     const selisih = saldoBaru - saldoSaatIni;
     const penyesuaianBaru = penyesuaianLama + selisih;
+    if (selisih === 0) {
+      showNeoToast('Saldo tidak berubah.', { type: 'warning' });
+      close();
+      return;
+    }
 
     try {
-      await localUpdate(
-        'akun_keuangan',
-        akun.id_akun,
-        { saldo_penyesuaian: penyesuaianBaru },
+      const [periods, categories] = await Promise.all([
+        getActiveRows('periode_budget'),
+        getActiveRows('kategori'),
+      ]);
+      const periode = findPeriodByDate(toLocalYmd(new Date()), periods);
+      const isIncome = selisih > 0;
+      const penyesuaianCat =
+        categories.find((c) => (c.nama_kategori || '').toLowerCase().includes('penyesuaian saldo')) ||
+        categories.find((c) => c.tipe === (isIncome ? 'Pemasukkan' : 'Pengeluaran') && !c.parent_id);
+
+      await localInsert(
+        'transaksi',
+        {
+          parent_id_transaksi: null,
+          id_periode: periode?.id_periode ?? null,
+          id_akun_asal: isIncome ? null : akun.id_akun,
+          id_akun_tujuan: isIncome ? akun.id_akun : null,
+          id_kategori: penyesuaianCat?.id_kategori ?? null,
+          id_anggota: currentActorId,
+          tipe: isIncome ? 'Pemasukkan' : 'Pengeluaran',
+          nominal: Math.abs(selisih),
+          biaya_admin: 0,
+          tempat: 'Penyesuaian Saldo',
+          catatan:
+            'Penyesuaian Saldo (' +
+            formatRupiah(saldoSaatIni) +
+            ' → ' +
+            formatRupiah(saldoBaru) +
+            ')',
+          tanggal_transaksi: new Date().toISOString(),
+          mutation_id: generateUUID(),
+        },
         currentActorId
       );
-      showNeoToast('Saldo akun berhasil diperbarui.', { type: 'success' });
+      showNeoToast('Saldo diperbarui & dicatat sebagai Penyesuaian Saldo.', { type: 'success' });
       close();
       if (onSaved) await onSaved();
     } catch (err) {
@@ -278,9 +314,6 @@ function openDeleteAkunModal({ akun, txCount, currentActorId, onDeleted }) {
   for (const btn of backdrop.querySelectorAll('[data-role="close"]')) {
     btn.addEventListener('click', close);
   }
-  backdrop.addEventListener('click', (e) => {
-    if (e.target === backdrop) close();
-  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();

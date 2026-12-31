@@ -394,10 +394,20 @@ export async function openTransactionForm({
     '<form data-role="tx-form" novalidate style="display:flex; flex-direction:column; gap:12px;">' +
     formFieldsHtml +
     '<div data-role="error" class="neo-feedback is-error"></div>' +
+    (!isEdit
+      ? '<label style="display:flex; align-items:center; gap:8px; font-size:0.8125rem; color:var(--text-secondary);">' +
+        '<input type="checkbox" data-role="keep-open" style="width:16px; height:16px;" />' +
+        '<span>Tetap buka form setelah simpan (input berulang)</span>' +
+        '</label>'
+      : '') +
     '<button type="submit" class="neo-btn neo-btn-amber" ' +
     (accounts.length === 0 || !defaultActorId ? 'disabled' : '') +
     '>' +
     escapeHtml(submitLabel) +
+    '</button>' +
+    '<button type="button" class="neo-btn" data-role="hold-close" style="position:relative; overflow:hidden;">' +
+    '<span data-role="hold-fill" style="position:absolute; left:0; top:0; bottom:0; width:0%; background:color-mix(in srgb, var(--expense-text) 20%, transparent); pointer-events:none;"></span>' +
+    '<span style="position:relative; z-index:1;">Tahan untuk Tutup</span>' +
     '</button>' +
     '</form>' +
     '</div>';
@@ -414,6 +424,32 @@ export async function openTransactionForm({
   }
 
   closeBtn.addEventListener('click', close);
+  const keepOpenEl = backdrop.querySelector('[data-role="keep-open"]');
+  const holdBtn = backdrop.querySelector('[data-role="hold-close"]');
+  const holdFill = backdrop.querySelector('[data-role="hold-fill"]');
+
+  let holdTimer = null;
+  const startHold = () => {
+    if (holdFill) {
+      holdFill.style.transition = 'width 0.65s linear';
+      holdFill.style.width = '100%';
+    }
+    holdTimer = setTimeout(close, 650);
+  };
+  const cancelHold = () => {
+    if (holdTimer) {
+      clearTimeout(holdTimer);
+      holdTimer = null;
+    }
+    if (holdFill) {
+      holdFill.style.transition = 'width 0.15s ease';
+      holdFill.style.width = '0%';
+    }
+  };
+  holdBtn?.addEventListener('pointerdown', startHold);
+  holdBtn?.addEventListener('pointerup', cancelHold);
+  holdBtn?.addEventListener('pointerleave', cancelHold);
+  holdBtn?.addEventListener('pointercancel', cancelHold);
 
   // State & listener khusus 2-Batch Bayar Tagihan
   let currentBillCheckboxes = [];
@@ -741,7 +777,19 @@ export async function openTransactionForm({
 
       showNeoToast('Transaksi berhasil disimpan.', { type: 'success' });
       if (onSaved) await onSaved(mainTx);
-      close();
+      if (keepOpenEl?.checked) {
+        const nomInput = form.querySelector('input[name="nominal"]');
+        const admInput = form.querySelector('input[name="biaya_admin"]');
+        const tmpInput = form.querySelector('input[name="tempat"]');
+        const catInput = form.querySelector('input[name="catatan"]');
+        if (nomInput) nomInput.value = '';
+        if (admInput) admInput.value = '';
+        if (tmpInput) tmpInput.value = '';
+        if (catInput) catInput.value = '';
+        nomInput?.focus();
+      } else {
+        close();
+      }
     } catch (err) {
       console.error('[TransactionForm] Gagal menyimpan:', err);
       errEl.textContent = err?.message || 'Gagal menyimpan transaksi.';

@@ -122,7 +122,7 @@ export async function renderTransaksiPage(
   } else {
     for (const [ymd, list] of grouped.entries()) {
       const rowsHtml = list
-        .map((tx) => {
+        .map((tx, idx) => {
           const cat = categoryMap.get(tx.id_kategori);
           const parentCat = cat?.parent_id ? categoryMap.get(cat.parent_id) : null;
           const kat = cat?.nama_kategori || 'Tanpa Kategori';
@@ -144,7 +144,7 @@ export async function renderTransaksiPage(
             ? ' <span style="display:inline-flex;vertical-align:middle;color:var(--text-secondary);">' + uiIcon('lock', 13) + '</span>'
             : '';
           const noteHtml = tx.catatan
-            ? '<div class="meta-text" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' +
+            ? '<div class="meta-text" style="margin-top:4px; line-height:1.4; word-break:break-word;">' +
               escapeHtml(tx.catatan) +
               '</div>'
             : '';
@@ -152,14 +152,18 @@ export async function renderTransaksiPage(
           return (
             '<div class="tx-row" data-tx-id="' +
             escapeHtml(tx.id_transaksi) +
-            '" style="align-items:flex-start;">' +
+            '" style="align-items:flex-start; gap:14px; padding:12px 0;' +
+            (idx > 0
+              ? ' border-top:1px solid color-mix(in srgb, var(--shadow-dark) 40%, transparent);'
+              : '') +
+            '">' +
             iconHtml +
-            '<div class="tx-body">' +
-            '<div class="tx-title">' + escapeHtml(katDisplay) + lockHtml + '</div>' +
-            '<div class="meta-text">' + escapeHtml(sumber + tempat) + '</div>' +
+            '<div class="tx-body" style="display:flex; flex-direction:column; gap:2px;">' +
+            '<div class="tx-title" style="white-space:normal; line-height:1.3;">' + escapeHtml(katDisplay) + lockHtml + '</div>' +
+            '<div class="meta-text" style="line-height:1.35;">' + escapeHtml(sumber + tempat) + '</div>' +
             noteHtml +
             '</div>' +
-            '<div class="tx-right">' +
+            '<div class="tx-right" style="display:flex; flex-direction:column; gap:3px;">' +
             '<div class="tx-amount ' + amountClass + ' tabular-nums">' + prefix + formatRupiah(tx.nominal) + '</div>' +
             '<div class="meta-text tabular-nums">' + escapeHtml(formatDateTimeShort(tx.tanggal_transaksi)) + '</div>' +
             '</div>' +
@@ -174,7 +178,9 @@ export async function renderTransaksiPage(
         '<span>' + escapeHtml(getDateGroupLabel(ymd)) + '</span>' +
         '<span class="meta-text tabular-nums">' + list.length + ' transaksi</span>' +
         '</div>' +
-        '<div class="neo-card"><div class="tx-list">' + rowsHtml + '</div></div>' +
+        '<div class="neo-card" style="padding:8px 16px;"><div class="tx-list" style="gap:0;">' +
+        rowsHtml +
+        '</div></div>' +
         '</section>';
     }
   }
@@ -199,9 +205,17 @@ export async function renderTransaksiPage(
   });
 
   const searchInput = container.querySelector('[data-role="search"]');
-  searchInput?.addEventListener('input', (e) => {
+  searchInput?.addEventListener('input', async (e) => {
     searchQuery = e.target.value;
-    renderTransaksiPage(container, { currentActorId, theme, onToggleTheme, onAfterMutate });
+    const pos = e.target.selectionStart ?? searchQuery.length;
+    await renderTransaksiPage(container, { currentActorId, theme, onToggleTheme, onAfterMutate });
+    const nextInput = container.querySelector('[data-role="search"]');
+    if (nextInput) {
+      nextInput.focus();
+      try {
+        nextInput.setSelectionRange(pos, pos);
+      } catch {}
+    }
   });
 
   for (const chip of container.querySelectorAll('[data-type-chip]')) {

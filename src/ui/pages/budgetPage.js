@@ -97,9 +97,6 @@ function openEditBudgetModal({
   for (const btn of backdrop.querySelectorAll('[data-role="close"]')) {
     btn.addEventListener('click', close);
   }
-  backdrop.addEventListener('click', (e) => {
-    if (e.target === backdrop) close();
-  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -239,7 +236,8 @@ export async function renderBudgetPage(
             const hasSub = kat.sub_kategori.length > 0;
             const hasDirectBills = kat.tagihan_items && kat.tagihan_items.length > 0;
 
-            const subsHtml = kat.sub_kategori
+            const subsHtml = [...kat.sub_kategori]
+              .sort((a, b) => (a.nama_kategori || '').localeCompare(b.nama_kategori || '', 'id'))
               .map((sub) => {
                 const subOpen = expandedSubIds.has(sub.id_kategori);
                 const ownerId = sub.pemilik_tagihan ?? catOwnerMap.get(sub.id_kategori);
@@ -253,7 +251,7 @@ export async function renderBudgetPage(
 
                 return (
                   '<div class="neo-accordion-card ' + (subOpen ? 'is-expanded' : '') + '" style="box-shadow:var(--neo-inset-sm);">' +
-                  '<div class="neo-accordion-header" data-toggle-sub="' + escapeHtml(sub.id_kategori) + '" style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; cursor:pointer;">' +
+                  '<div class="neo-accordion-header" data-toggle-sub="' + escapeHtml(sub.id_kategori) + '" style="display:flex; flex-direction:row; justify-content:space-between; align-items:center; gap:8px; padding:10px 12px; cursor:pointer;">' +
                   '<div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">' +
                   getCategoryIconHtml(sub.nama_kategori, kat.tipe, 28) +
                   '<div style="min-width:0;">' +
@@ -265,7 +263,7 @@ export async function renderBudgetPage(
                   '</div>' +
                   '<div class="meta-text tabular-nums">Terpakai ' + formatRupiah(sub.realisasi) + ' • ' + billCount + ' tagihan</div>' +
                   (subManual > 0
-                    ? '<div class="meta-text tabular-nums" style="color:var(--brand-amber); font-weight:600;">Input manual: ' + formatRupiah(subManual) + '</div>'
+                    ? '<div class="meta-text tabular-nums" style="color:var(--text-primary); font-weight:600; background:var(--bg-surface); box-shadow:var(--neo-raised-sm); padding:2px 8px; border-radius:8px; display:inline-block; margin-top:4px;">Input manual:' + formatRupiah(subManual) + '</div>'
                     : '') +
                   '</div>' +
                   '</div>' +
@@ -312,7 +310,7 @@ export async function renderBudgetPage(
               '</div>' +
               '<div class="meta-text">' + escapeHtml(kat.tipe) + ' • ' + kat.sub_kategori.length + ' sub</div>' +
               (katManual > 0
-                ? '<div class="meta-text tabular-nums" style="color:var(--brand-amber); font-weight:600;">Input manual: ' + formatRupiah(katManual) + '</div>'
+                ? '<div class="meta-text tabular-nums" style="color:var(--text-primary); font-weight:600; background:var(--bg-surface); box-shadow:var(--neo-raised-sm); padding:2px 8px; border-radius:8px; display:inline-block; margin-top:4px;">Input manual:' + formatRupiah(katManual) + '</div>'
                 : '') +
               '</div>' +
               '</div>' +
