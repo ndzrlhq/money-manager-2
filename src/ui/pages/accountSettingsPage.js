@@ -13,11 +13,12 @@ const STYLE_OPTIONS = [
 ];
 
 const ACCENT_OPTIONS = [
-  { id: 'forest', label: 'Forest', swatch: '#165A43' },
-  { id: 'ocean', label: 'Ocean', swatch: '#1D4ED8' },
-  { id: 'terracotta', label: 'Terracotta', swatch: '#B45309' },
-  { id: 'plum', label: 'Plum', swatch: '#6D28D9' },
-  { id: 'slate', label: 'Slate', swatch: '#334155' },
+  { id: 'burgundy', label: 'Burgundy Luxe', swatch: '#7F1D3A' },
+  { id: 'honey', label: 'Honey Amber', swatch: '#B7791F' },
+  { id: 'forest', label: 'Forest Fresh', swatch: '#165A43' },
+  { id: 'sapphire', label: 'Deep Sapphire', swatch: '#1E3A8A' },
+  { id: 'graphite', label: 'Graphite Slate', swatch: '#27303F' },
+  { id: 'plum', label: 'Royal Plum', swatch: '#5B21B6' },
 ];
 
 function escapeHtml(value) {
@@ -48,9 +49,17 @@ export async function renderAccountSettingsPage(
 
   const currentStyle =
     document.documentElement.dataset.style || localStorage.getItem('mm2_style') || 'neo';
-  const currentAccent =
+  const rawAccent =
     document.documentElement.dataset.accent || localStorage.getItem('mm2_accent') || 'forest';
-
+  const currentAccent =
+    rawAccent === 'ocean'
+      ? 'sapphire'
+      : rawAccent === 'slate'
+        ? 'graphite'
+        : ACCENT_OPTIONS.some((opt) => opt.id === rawAccent)
+          ? rawAccent
+          : 'forest';
+          
   const rerender = () =>
     renderAccountSettingsPage(container, {
       theme,

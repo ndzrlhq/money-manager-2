@@ -79,34 +79,47 @@ export function mountBottomNav(container, { initialTab = 'beranda', onTabChange,
     </div>
 
     <div class="floating-dock-wrap">
-      <nav class="floating-dock" aria-label="Navigasi Utama">
-        ${TABS.map(
-          (tab) => `
-          <button
-            type="button"
-            class="dock-tab ${tab.id === activeTab ? 'active' : ''}"
-            data-tab="${tab.id}"
-            aria-label="${tab.label}"
-            aria-current="${tab.id === activeTab ? 'page' : 'false'}"
-          >
-            ${tab.icon}
-            <span class="dock-label">${tab.label}</span>
-          </button>
-        `
-        ).join('')}
+      <nav class="floating-dock is-center-fab" aria-label="Navigasi Utama">
+        ${TABS.slice(0, 2)
+          .map(
+            (tab) =>
+              '<button type="button" class="dock-tab ' +
+              (tab.id === activeTab ? 'active' : '') +
+              '" data-tab="' + tab.id +
+              '" aria-label="' + tab.label +
+              '" aria-current="' + (tab.id === activeTab ? 'page' : 'false') + '">' +
+              tab.icon +
+              '<span class="dock-label">' + tab.label + '</span>' +
+              '</button>'
+          )
+          .join('')}
 
         <button
           type="button"
-          class="dock-fab"
+          class="dock-fab is-center"
           data-role="fab"
           aria-label="Tambah transaksi"
           aria-expanded="false"
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
             <path d="M12 5v14"/>
             <path d="M5 12h14"/>
           </svg>
         </button>
+
+        ${TABS.slice(2, 4)
+          .map(
+            (tab) =>
+              '<button type="button" class="dock-tab ' +
+              (tab.id === activeTab ? 'active' : '') +
+              '" data-tab="' + tab.id +
+              '" aria-label="' + tab.label +
+              '" aria-current="' + (tab.id === activeTab ? 'page' : 'false') + '">' +
+              tab.icon +
+              '<span class="dock-label">' + tab.label + '</span>' +
+              '</button>'
+          )
+          .join('')}
       </nav>
     </div>
   `;

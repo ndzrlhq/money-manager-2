@@ -22,7 +22,7 @@ import {
 } from '../../domain/filterEngine.js';
 import { enhanceNeoControls, parseRupiahInput } from '../components/neoControls.js';
 import { showNeoToast } from '../components/neoFeedback.js';
-import { uiIcon, getAccountLogoHtml, getCategoryIconHtml } from '../components/icons.js';
+import { uiIcon, getAccountLogoHtml, getCategoryIconHtml, HERO_ICONS, QA_ICONS } from '../components/icons.js';
 import { openAddAkunModal } from '../components/masterCrudModals.js';
 
 const ACCOUNT_TYPES = ['Rekening', 'Tunai', 'E-Wallet', 'Lainnya'];
@@ -44,6 +44,82 @@ let showBudgetDetail = false;
 let showScheduleDetail = false;
 let showCalDetail = false;
 let showLedPanel = false;
+let expandedRecentTxId = null;
+let activeHeroSlideIdx = 0;
+let heroSlideDir = 0;
+let activeAccOwnerId = 'ALL';
+let expandedAccId = null;
+let scrollActivityBound = false;
+let scrollActivityTimer = null;
+
+const HERO_SLIDES = [
+  { key: 'Aktif', label: 'Total Saldo Aktif' },
+  { key: 'Tabungan', label: 'Total Tabungan' },
+  { key: 'Kartu Kredit', label: 'Total Kartu Kredit' },
+];
+
+function ensureScrollActivityListener() {
+  if (scrollActivityBound) return;
+  scrollActivityBound = true;
+  window.addEventListener(
+    'scroll',
+    () => {
+      document.documentElement.classList.add('is-scrolling');
+      clearTimeout(scrollActivityTimer);
+      scrollActivityTimer = setTimeout(() => {
+        document.documentElement.classList.remove('is-scrolling');
+      }, 650);
+    },
+    { passive: true }
+  );
+}
+
+function darkenHexSimple(hex, factor = 0.7) {
+  const clean = String(hex || '').replace('#', '').trim();
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return '';
+  const r = Math.max(0, Math.round(parseInt(clean.slice(0, 2), 16) * factor));
+  const g = Math.max(0, Math.round(parseInt(clean.slice(2, 4), 16) * factor));
+  const b = Math.max(0, Math.round(parseInt(clean.slice(4, 6), 16) * factor));
+  return '#' + [r, g, b].map((n) => n.toString(16).padStart(2, '0')).join('');
+}
+
+function getTxCardClass(tx) {
+  if (tx.tipe === 'Pemasukkan') return 'is-income';
+  if (tx.tipe === 'Transfer') return 'is-transfer';
+  if (tx.tipe === 'Penyesuaian Saldo' || tx.kategori_nama === 'Penyesuaian Saldo Akun') return 'is-adjust';
+  return 'is-expense';
+}
+
+function formatShortDateOnly(isoString) {
+  if (!isoString) return '';
+  const d = new Date(isoString);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+}
+
+function getOwnerInitial(ownerName) {
+  const s = String(ownerName || '').trim();
+  return s ? s.charAt(0).toUpperCase() : '?';
+}
+const OWNER_AVATAR_COLORS = [
+  '#0F766E', // Teal
+  '#B45309', // Amber
+  '#4338CA', // Indigo
+  '#BE123C', // Rose
+  '#15803D', // Emerald
+  '#6D28D9', // Violet
+  '#0369A1', // Sky
+  '#334155', // Slate
+];
+
+function getOwnerAvatarColor(ownerIdOrName) {
+  const key = String(ownerIdOrName || 'default');
+  let hash = 0;
+  for (let i = 0; i < key.length; i += 1) {
+    hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+  }
+  return OWNER_AVATAR_COLORS[hash % OWNER_AVATAR_COLORS.length];
+}
 
 export function resetBerandaPrivacy() {
   hideBalance = true;
@@ -184,8 +260,10 @@ export async function renderBerandaPage(
     onOpenTx,
     onQuickAddDate,
     onOpenAccount,
+    onOpenWallets,
     isSyncing = false,
     onOpenAccountSettings,
+    onQuickAction,
   } = {}
 ) {
   const [
@@ -227,6 +305,13 @@ export async function renderBerandaPage(
   const accountsWithBalance = calculateAccountBalances(accounts, transactions, { currentActorId });
   const groupedAll = groupBalances(accountsWithBalance);
   const totalSaldoAktif = groupedAll.totalSaldoAktif;
+  const sumByType = (t) =>
+    groupedAll.aktifAccounts
+      .filter((a) => a.jenis_akun === t)
+      .reduce((acc, item) => acc + Number(item.saldo_terhitung || 0), 0);
+  const totalRekening = sumByType('Rekening');
+  const totalTunai = sumByType('Tunai');
+  const totalEwallet = sumByType('E-Wallet');
   const allSortedAccounts = [
     ...groupedAll.aktifAccounts,
     ...groupedAll.tabunganAccounts,
@@ -284,7 +369,7 @@ export async function renderBerandaPage(
   const sortedTransactions = [...transactions].sort((a, b) =>
     (b.tanggal_transaksi || '').localeCompare(a.tanggal_transaksi || '')
   );
-  const recentTx = sortedTransactions.slice(0, 3);
+  const recentTx = sortedTransactions.slice(0, 6);
 
   // 4. Jadwal Terdekat
   const todayYmd = toLocalYmd(new Date());
@@ -320,7 +405,7 @@ export async function renderBerandaPage(
     .sort((a, b) => a.dateYmd.localeCompare(b.dateYmd));
 
   const nearest7Days = allSchedules.filter((s) => s.dateYmd <= plus7Ymd);
-  const nearest3Preview = nearest7Days.slice(0, 3);
+  const nearest3Preview = nearest7Days.slice(0, 4);
 
   const rangeLimitYmd = scheduleRangeFilter === '30d' ? plus30Ymd : plus7Ymd;
   const filteredSchedulesDetail = allSchedules.filter((s) => {
@@ -480,6 +565,7 @@ export async function renderBerandaPage(
   })();
 
   const clock = getClockParts(now);
+  const activeUserName = currentActorId ? (memberMap.get(currentActorId) || 'Akun') : 'Akun';
   const isAllOwnersAndTypes = isFilterAll(filterState);
 
   container.innerHTML = `
@@ -487,17 +573,19 @@ export async function renderBerandaPage(
       <header class="page-header" style="align-items:flex-start;">
         <div>
           <h1 class="page-title">Beranda</h1>
-          <div data-role="live-clock" class="tabular-nums" style="font-size:1.05rem; font-weight:700; margin-top:4px; color:var(--text-primary);">${clock.timeStr}</div>
-          <div data-role="live-date" class="meta-text">${escapeHtml(clock.dateStr)}</div>
+          <div class="clock-date-stack">
+            <button type="button" class="clock-theme-btn ${theme === 'dark' ? 'is-dark' : 'is-light'}" data-role="theme" aria-label="Ganti Tema Siang atau Malam" title="Klik untuk ganti tema">
+              <span class="clock-orb" aria-hidden="true">
+                <span class="orb-sun">${uiIcon('sun', 14)}</span>
+                <span class="orb-moon">${uiIcon('moon', 14)}</span>
+              </span>
+              <span data-role="live-clock" class="tabular-nums">${clock.timeStr}</span>
+            </button>
+            <div data-role="live-date" class="meta-text clock-date-text">${escapeHtml(clock.dateStr)}</div>
+          </div>
         </div>
-        <div class="header-actions-col">
+        <div class="header-actions-col header-actions-anchor">
           <div class="header-actions-row">
-            <button type="button" class="neo-btn-icon ${hideBalance && hideBudget ? 'is-active' : ''}" data-role="toggle-global-eye" aria-label="Sembunyikan Semua Nominal">
-              ${uiIcon(hideBalance && hideBudget ? 'eyeOff' : 'eye', 18)}
-            </button>
-            <button type="button" class="neo-btn-icon" data-role="open-account-settings" aria-label="Pengaturan Akun">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"></path></svg>
-            </button>
             <button type="button" class="led-btn sync-badge ${showLedPanel ? 'is-active' : ''}" data-role="toggle-led-panel" aria-label="Status Sinkronisasi">
               <span class="led-dot ${!navigator.onLine ? 'is-error' : outboxCount + pendingConflicts.length > 0 ? 'is-warning' : ''}"></span>
               ${
@@ -506,34 +594,32 @@ export async function renderBerandaPage(
                   : ''
               }
             </button>
-          </div>
-          <button type="button" class="theme-switch" data-role="theme" aria-label="Ganti Tema">
-            <span class="theme-switch-thumb">${uiIcon(theme === 'dark' ? 'moon' : 'sun', 14)}</span>
-          </button>
-        </div>
-      </header>
-
-      ${
-        showLedPanel
-          ? `
-        <section class="neo-card led-panel">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <div>
-              <strong style="font-size:0.9rem;">Status Sync &amp; Antrean</strong>
-              <div class="meta-text tabular-nums">
-                ${navigator.onLine ? 'Online' : 'Offline'} • ${outboxCount} outbox • ${pendingConflicts.length} konflik
-              </div>
-            </div>
-            <button type="button" class="neo-btn neo-btn-amber" data-role="sync" style="min-height:36px; padding:0 14px;" ${isSyncing ? 'disabled' : ''}>
-              <span class="${isSyncing ? 'is-spinning' : ''}" style="display:inline-flex;">${uiIcon('sync', 15)}</span>
-              ${isSyncing ? 'Sync...' : 'Refresh'}
+            <button type="button" class="neo-btn-icon ${hideBalance && hideBudget ? 'is-active' : ''}" data-role="toggle-global-eye" aria-label="Sembunyikan Semua Nominal">
+              ${uiIcon(hideBalance && hideBudget ? 'eyeOff' : 'eye', 18)}
+            </button>
+            <button type="button" class="header-user-btn" data-role="open-account-settings" aria-label="Pengaturan Akun">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"></path></svg>
+              <span>${escapeHtml(activeUserName)}</span>
             </button>
           </div>
-        </section>
-      `
-          : ''
-      }
-      </header>
+          ${
+            showLedPanel
+              ? `
+            <div class="led-popover-panel is-compact">
+              <div class="led-compact-info tabular-nums">
+                <strong style="font-size:0.7rem;">${navigator.onLine ? 'Online' : 'Offline'}</strong>
+                <span class="meta-text" style="font-size:0.65rem;">${outboxCount} outbox • ${pendingConflicts.length} konflik</span>
+              </div>
+              <button type="button" class="neo-btn neo-btn-amber led-compact-btn" data-role="sync" ${isSyncing ? 'disabled' : ''}>
+                <span class="${isSyncing ? 'is-spinning' : ''}" style="display:inline-flex;">${uiIcon('sync', 13)}</span>
+                <span>${isSyncing ? '...' : 'Sync'}</span>
+              </button>
+            </div>
+          `
+              : ''
+          }
+        </div>
+      </header>      
 
       ${
         pendingConflicts.length > 0
@@ -549,152 +635,70 @@ export async function renderBerandaPage(
           : ''
       }
 
-      <!-- 1. Card Total Saldo Aktif (Unified Accordion) -->
-      <section class="neo-accordion-card is-hero ${showSaldoDetail ? 'is-expanded' : ''}">
-        <div class="neo-accordion-header" data-role="toggle-saldo-card">
-          <div class="hero-top">
-            <div>
-              <div class="meta-text" style="display:flex;align-items:center;gap:6px;">
-                <span>Total Saldo Aktif</span>
-                <span class="neo-accordion-chevron">${uiIcon('chevronDown', 14)}</span>
-              </div>
-              <div class="hero-balance tabular-nums">${maskIfHidden(formatRupiah(totalSaldoAktif))}</div>
-            </div>            
-          </div>
-
-          <div class="hero-mini-grid">
-            <div class="neo-mini-panel">
-              <span class="meta-text">Pemasukan</span>
-              <span class="mini-amount amount-income tabular-nums">${maskIfHidden(formatRupiah(cashflow.totalPemasukkan))}</span>
-            </div>
-            <div class="neo-mini-panel">
-              <span class="meta-text">Pengeluaran</span>
-              <span class="mini-amount amount-expense tabular-nums">${maskIfHidden(formatRupiah(cashflow.totalPengeluaran))}</span>
-            </div>
-          </div>
-        </div>
-
-        ${
-          showSaldoDetail
-            ? `
-          <div class="neo-accordion-body">
-            <div class="section-header" style="margin:0;">
-              <span>Detail Akun Keuangan</span>
-              <div style="display:flex; align-items:center; gap:8px;">
-                <span class="meta-text tabular-nums">${detailAccounts.length} akun</span>
-                <button type="button" class="neo-chip active" data-role="beranda-add-akun" style="min-height:32px; padding:0 12px;">
-                  ${uiIcon('plus', 13)} Tambah Akun
-                </button>
-              </div>
-            </div>
-            <input class="neo-input" type="search" data-role="akun-search" placeholder="Cari akun, tipe, atau pemilik..." value="${escapeHtml(accountSearchQuery)}" style="min-height:38px; padding:6px 12px; font-size:0.8125rem;" />
-            <div class="chip-row" style="padding:2px 2px 4px;">
-              ${members
-                .filter((m) => m.peran !== 'Sistem')
-                .map(
-                  (m) =>
-                    '<button type="button" class="neo-chip ' +
-                    (filterState.owners.has(m.id_anggota) ? 'active' : '') +
-                    '" data-chip-dim="owner" data-chip-val="' +
-                    escapeHtml(m.id_anggota) +
-                    '">' +
-                    escapeHtml(m.nama) +
-                    '</button>'
-                )
-                .join('')}
-            </div>
-            <div class="chip-row" style="padding:2px 2px 6px;">
-              ${ACCOUNT_TYPES.map(
-                (type) =>
-                  '<button type="button" class="neo-chip ' +
-                  (filterState.accountTypes.has(type) ? 'active' : '') +
-                  '" data-chip-dim="accountType" data-chip-val="' +
-                  escapeHtml(type) +
-                  '">' +
-                  escapeHtml(type) +
-                  '</button>'
-              ).join('')}
-            </div>
-            <div class="chip-row" style="padding:2px 2px 6px;">
-              <button type="button" class="neo-chip" data-role="reset-akun-filter">Reset Filter</button>
-            </div>
-            ${(() => {
-              const renderRows = (list) =>
-                list
-                  .map(
-                    (a) =>
-                      '<div class="tx-row" data-open-account="' +
-                      escapeHtml(a.id_akun) +
-                      '" style="cursor:pointer;">' +
-                      getAccountLogoHtml(a.nama_akun, a.jenis_akun, 38) +
-                      '<div class="tx-body">' +
-                      '<div class="tx-title">' +
-                      escapeHtml(a.nama_akun) +
-                      '</div>' +
-                      '<div class="meta-text">' +
-                      escapeHtml(a.jenis_akun) +
-                      (memberMap.has(a.id_anggota) ? ' • ' + escapeHtml(memberMap.get(a.id_anggota)) : '') +
-                      '</div>' +
-                      '</div>' +
-                      '<div class="tx-right">' +
-                      '<div class="tx-amount tabular-nums">' +
-                      maskIfHidden(formatRupiah(a.saldo_terhitung)) +
-                      '</div>' +
-                      '</div>' +
-                      '</div>'
-                  )
-                  .join('');
-
-              if (detailAccounts.length === 0) {
-                return '<div class="meta-text">Tidak ada akun sesuai filter.</div>';
-              }
-
-              const aktifList = detailAccounts.filter(
-                (a) => a.jenis_akun !== 'Tabungan' && a.jenis_akun !== 'Kartu Kredit'
-              );
-              const tabunganList = detailAccounts.filter((a) => a.jenis_akun === 'Tabungan');
-              const ccList = detailAccounts.filter((a) => a.jenis_akun === 'Kartu Kredit');
-              const sumSaldo = (list) => list.reduce((acc, item) => acc + Number(item.saldo_terhitung || 0), 0);
-
-              let html = '';
-              if (aktifList.length > 0) {
-                html += '<div class="tx-list">' + renderRows(aktifList) + '</div>';
-              }
-              if (tabunganList.length > 0) {
-                html +=
-                  '<div style="display:flex; flex-direction:column; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid rgba(0,0,0,0.08);">' +
-                  '<div style="display:flex; justify-content:space-between; align-items:center;">' +
-                  '<span class="meta-text" style="font-weight:700;">Tabungan</span>' +
-                  '<strong class="tabular-nums" style="font-size:0.875rem;">' +
-                  maskIfHidden(formatRupiah(sumSaldo(tabunganList))) +
-                  '</strong>' +
-                  '</div>' +
-                  '<div class="tx-list">' +
-                  renderRows(tabunganList) +
-                  '</div>' +
-                  '</div>';
-              }
-              if (ccList.length > 0) {
-                html +=
-                  '<div style="display:flex; flex-direction:column; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid rgba(0,0,0,0.08);">' +
-                  '<div style="display:flex; justify-content:space-between; align-items:center;">' +
-                  '<span class="meta-text" style="font-weight:700;">Kartu Kredit</span>' +
-                  '<strong class="tabular-nums" style="font-size:0.875rem;">' +
-                  maskIfHidden(formatRupiah(sumSaldo(ccList))) +
-                  '</strong>' +
-                  '</div>' +
-                  '<div class="tx-list">' +
-                  renderRows(ccList) +
-                  '</div>' +
-                  '</div>';
-              }
-              return html;
-            })()}
-          </div>
-        `
-            : ''
-        }
-      </section>
+      <!-- 1. Hero Account Carousel Bertumpuk + Dropdown Akun Tumpuk + Quick Actions -->
+      <!-- 1. Hero Account Carousel (3 Slide) + Quick Actions -->
+      ${(() => {
+        const totalReal = HERO_SLIDES.length;
+        const startVIdx = activeHeroSlideIdx + totalReal;
+        const loopedSlides = [
+          ...HERO_SLIDES,
+          ...HERO_SLIDES,
+          ...HERO_SLIDES,
+        ];
+        const slidesHtml = loopedSlides.map((s, vIdx) => {
+          const idx = vIdx % totalReal;
+          const subset =
+            s.key === 'Aktif'
+              ? groupedAll.aktifAccounts
+              : s.key === 'Tabungan'
+              ? groupedAll.tabunganAccounts
+              : groupedAll.kartuKreditAccounts;
+          const total = subset.reduce((sum, a) => sum + Number(a.saldo_terhitung || 0), 0);
+          const count = subset.length;
+          const isAct = vIdx === startVIdx;
+          const zIdx = 20 - Math.abs(vIdx - startVIdx);
+          const iconSvg =
+            HERO_ICONS[s.key] ||
+            (s.key === 'Tabungan'
+              ? HERO_ICONS.Lainnya || HERO_ICONS.ALL
+              : s.key === 'Kartu Kredit'
+              ? HERO_ICONS.Rekening || HERO_ICONS.ALL
+              : HERO_ICONS.ALL);
+          return (
+            '<div class="hero-slide' +
+            (isAct ? ' is-active' : '') +
+            '" data-hero-vidx="' + vIdx + '" data-hero-idx="' + idx + '" data-hero-key="' + escapeHtml(s.key) + '" style="z-index:' + zIdx + ';">' +
+              '<div class="hero-watermark" aria-hidden="true">' + iconSvg + '</div>' +
+              '<div class="hero-top">' +
+                '<div class="hero-title-group">' +
+                  '<span class="hero-icon-badge" aria-hidden="true">' + iconSvg + '</span>' +
+                  '<span class="hero-label">' + escapeHtml(s.label) + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="hero-balance">' + maskIfHidden(formatRupiah(total)) + '</div>' +
+              '<div class="hero-bottom-bar">' +
+                '<span class="hero-pill">' + count + ' akun</span>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+        return (
+          '<section style="display:flex; flex-direction:column; gap:12px;">' +
+            '<div class="hero-carousel" data-role="hero-carousel">' + slidesHtml + '</div>' +
+            '<div class="quick-actions-bar">' +
+              '<button type="button" class="quick-action-btn is-expense" data-quick-action="Pengeluaran">' +
+                '<span class="qa-icon-badge">' + QA_ICONS.out + '</span><span>Keluar</span>' +
+              '</button>' +
+              '<button type="button" class="quick-action-btn is-income" data-quick-action="Pemasukkan">' +
+                '<span class="qa-icon-badge">' + QA_ICONS.in + '</span><span>Masuk</span>' +
+              '</button>' +
+              '<button type="button" class="quick-action-btn is-transfer" data-quick-action="Transfer">' +
+                '<span class="qa-icon-badge">' + QA_ICONS.trf + '</span><span>Transfer</span>' +
+              '</button>' +
+            '</div>' +
+          '</section>'
+        );
+      })()}
 
       <!-- 2. Card Budget (Unified Accordion + Eye Toggle + 3-Layer Tree) -->
       <section class="neo-accordion-card ${showBudgetDetail ? 'is-expanded' : ''}">
@@ -841,138 +845,82 @@ export async function renderBerandaPage(
         }
       </section>
 
-      <!-- 3. Card Transaksi Terakhir -->
-      <section class="neo-card" data-role="card-recent-tx" style="cursor:pointer;">
-        <div class="section-header" style="margin-top:0;">
+      <!-- 3. Card Transaksi Terakhir (6 Kartu Tumpuk Expandable Accordion) -->
+      <section style="display:flex; flex-direction:column; gap:10px;">
+        <div class="section-header" style="margin:0;">
           <span>Transaksi Terakhir</span>
-          <span class="meta-text" style="display:inline-flex;align-items:center;gap:4px;">Lihat Semua ${uiIcon('chevronRight', 14)}</span>
+          <button type="button" class="neo-chip" data-role="card-recent-tx" style="min-height:30px; padding:0 12px; font-size:0.74rem;">
+            Lihat Semua ${uiIcon('chevronRight', 13)}
+          </button>
         </div>
         ${
           recentTx.length === 0
-            ? '<div class="meta-text">Belum ada transaksi tercatat. Ketuk tombol + di kanan bawah untuk mulai.</div>'
-            : `<div class="tx-list">
-                ${recentTx
-                  .map((tx) => {
-                    const info = getRichTxInfo(tx, accountMap, categoryMap, memberMap);
-                    const amountClass =
-                      tx.tipe === 'Pemasukkan'
-                        ? 'amount-income'
-                        : tx.tipe === 'Transfer'
-                        ? 'amount-transfer'
-                        : 'amount-expense';
-                    const prefix = tx.tipe === 'Pemasukkan' ? '+' : tx.tipe === 'Pengeluaran' ? '-' : '';
-                    return `
-                      <div class="tx-row" style="align-items:flex-start;">
-                        ${getCategoryIconHtml(info.kat, tx.tipe, 40)}
-                        <div class="tx-body">
-                          <div class="tx-title">${escapeHtml(info.katDisplay)}</div>
-                          <div class="meta-text">${escapeHtml(info.akunDisplay)}${info.tempat ? ' • ' + escapeHtml(info.tempat) : ''}</div>
-                          ${info.catatan ? `<div class="meta-text" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(info.catatan)}</div>` : ''}
-                        </div>
-                        <div class="tx-right">
-                          <div class="tx-amount ${amountClass} tabular-nums">${prefix}${formatRupiah(tx.nominal)}</div>
-                          <div class="meta-text tabular-nums">${escapeHtml(formatDateTimeShort(tx.tanggal_transaksi))}</div>
-                        </div>
-                      </div>
-                    `;
-                  })
-                  .join('')}
-              </div>`
+            ? '<div class="neo-card meta-text">Belum ada transaksi tercatat. Ketuk tombol + atau Aksi Cepat untuk mulai.</div>'
+            : '<div class="tx-stack">' +
+              recentTx
+                .map((tx) => {
+                  const info = getRichTxInfo(tx, accountMap, categoryMap, memberMap);
+                  const catObj = categoryMap.get(tx.id_kategori);
+                  const parentObj = catObj?.parent_id ? categoryMap.get(catObj.parent_id) : null;
+                  const headerCat = parentObj ? parentObj.nama_kategori : info.kat;
+                  const subCat = parentObj ? info.kat : tx.tipe;
+                  const isAdjust =
+                    tx.tipe === 'Penyesuaian Saldo' ||
+                    /penyesuaian\s*saldo/i.test(catObj?.nama_kategori || '') ||
+                    /penyesuaian\s*saldo/i.test(parentObj?.nama_kategori || '');
+                  const typeCls = isAdjust ? 'is-adjust' : getTxCardClass(tx);
+                  const accObj = accountMap.get(tx.id_akun_asal) || accountMap.get(tx.id_akun_tujuan);
+                  const ownerInit = getOwnerInitial(accObj ? memberMap.get(accObj.id_anggota) : '');
+                  const prefix = tx.tipe === 'Pemasukkan' ? '+' : tx.tipe === 'Pengeluaran' ? '-' : '';
+                  const isOpen = expandedRecentTxId === tx.id_transaksi;
+                  const typeIcon = isAdjust
+                    ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>'
+                    : tx.tipe === 'Pemasukkan'
+                    ? QA_ICONS.in
+                    : tx.tipe === 'Transfer'
+                    ? QA_ICONS.trf
+                    : QA_ICONS.out;
+                  return (
+                    '<div class="tx-stack-card ' + typeCls + (isOpen ? ' is-open' : '') + '" data-stack-tx-id="' + escapeHtml(tx.id_transaksi) + '">' +
+                    '<div class="tx-stack-top">' +
+                    '<div class="tx-stack-left">' +
+                    '<div class="tx-stack-badges is-spaced">' +
+                    '<span class="tx-type-badge is-lead" aria-hidden="true">' + typeIcon + '</span>' +
+                    '<span class="tx-stack-acc-icon">' +
+                    getAccountLogoHtml(accObj?.nama_akun || '', accObj?.jenis_akun || '', 30) +
+                    '<span class="tx-stack-owner">' + escapeHtml(ownerInit) + '</span>' +
+                    '</span>' +
+                    '</div>' +
+                    '<div style="min-width:0;">' +
+                    '<div class="tx-stack-cat">' + escapeHtml(headerCat) + '</div>' +
+                    '<div class="tx-stack-sub">' + escapeHtml(subCat) + '</div>' +
+                    '</div>' +
+                    '</div>' +
+                    '<div class="tx-stack-right">' +
+                    '<div class="tx-stack-amt tabular-nums">' + prefix + formatRupiah(tx.nominal) + '</div>' +
+                    '<div class="tx-stack-date tabular-nums">' + escapeHtml(formatShortDateOnly(tx.tanggal_transaksi)) + '</div>' +
+                    '</div>' +
+                    '</div>' +
+                    '<div class="tx-stack-detail">' +
+                    '<div class="tx-stack-detail-inner">' +
+                    '<div class="tx-stack-detail-box">' +
+                    '<div><strong>Akun:</strong> ' + escapeHtml(info.akunDisplay) + '</div>' +
+                    '<div class="tabular-nums"><strong>Waktu:</strong> ' + escapeHtml(formatDateTimeShort(tx.tanggal_transaksi)) + '</div>' +
+                    (info.tempat ? '<div><strong>Tempat:</strong> ' + escapeHtml(info.tempat) + '</div>' : '') +
+                    (info.catatan ? '<div><strong>Catatan:</strong> ' + escapeHtml(info.catatan) + '</div>' : '') +
+                    '<div style="margin-top:4px;">' +
+                    '<button type="button" class="neo-chip" data-open-tx-detail="' + escapeHtml(tx.id_transaksi) + '" style="min-height:30px; padding:0 12px; font-size:0.72rem;">Buka Detail</button>' +
+                    '</div>' +
+                    '</div>' +
+                    '</div>' +
+                    '</div>' +
+                    '</div>'
+                  );
+                })
+                .join('') +
+              '</div>'
         }
-      </section>
-
-      <!-- 4. Card Jadwal Terdekat (Unified Accordion) -->
-      <section class="neo-accordion-card ${showScheduleDetail ? 'is-expanded' : ''}">
-        <div class="neo-accordion-header" data-role="toggle-schedule-card">
-          <div class="section-header" style="margin:0;">
-            <span style="display:inline-flex;align-items:center;gap:6px;">
-              <span>Jadwal Terdekat</span>
-              <span class="neo-accordion-chevron">${uiIcon('chevronDown', 14)}</span>
-            </span>
-            <span class="meta-text tabular-nums">${nearest7Days.length} item (7 hari)</span>
-          </div>
-          ${
-            nearest3Preview.length === 0
-              ? '<div class="meta-text">Tidak ada jadwal jatuh tempo atau maintenance dalam 7 hari ke depan.</div>'
-              : `<div class="tx-list">
-                  ${nearest3Preview
-                    .map((item) => {
-                      const isBill = item.kind === 'Jatuh Tempo';
-                      return `
-                        <div class="tx-row">
-                          <span class="squircle-icon" style="color:${isBill ? 'var(--expense-text)' : 'var(--brand-amber)'};">
-                            ${uiIcon(isBill ? 'bill' : 'wrench', 18)}
-                          </span>
-                          <div class="tx-body">
-                            <div class="tx-title">${escapeHtml(item.title)}</div>
-                            <div class="meta-text tabular-nums">${escapeHtml(item.kind)} • ${escapeHtml(formatShortDateYmd(item.dateYmd))}</div>
-                          </div>
-                          <div class="tx-right">
-                            <div class="tx-amount ${isBill ? 'amount-expense' : ''} tabular-nums">${formatRupiah(item.nominal)}</div>
-                          </div>
-                        </div>
-                      `;
-                    })
-                    .join('')}
-                </div>`
-          }
-        </div>
-
-        ${
-          showScheduleDetail
-            ? `
-          <div class="neo-accordion-body">
-            <div class="section-header" style="margin:0;">
-              <span>Detail Jadwal Terdekat</span>
-              <span class="meta-text tabular-nums">${filteredSchedulesDetail.length} item</span>
-            </div>
-            <div class="chip-row" style="padding:2px 2px 4px;">
-              ${['Jatuh Tempo', 'Jadwal Maintenance']
-                .map(
-                  (t) =>
-                    '<button type="button" class="neo-chip ' +
-                    (scheduleTypeFilter === t ? 'active' : '') +
-                    '" data-sched-type="' + t + '">' + t + '</button>'
-                )
-                .join('')}
-            </div>
-            <div class="chip-row" style="padding:0 2px 6px;">
-              <button type="button" class="neo-chip ${scheduleRangeFilter === '7d' ? 'active' : ''}" data-sched-range="7d">Seminggu ke depan</button>
-              <button type="button" class="neo-chip ${scheduleRangeFilter === '30d' ? 'active' : ''}" data-sched-range="30d">Sebulan ke depan</button>
-            </div>
-            <div class="chip-row" style="padding:0 2px 6px;">
-              <button type="button" class="neo-chip" data-role="reset-sched-filter">Reset Filter</button>
-            </div>
-            ${
-              filteredSchedulesDetail.length === 0
-                ? '<div class="meta-text">Tidak ada jadwal pada filter ini.</div>'
-                : `<div class="tx-list">
-                    ${filteredSchedulesDetail
-                      .map((item) => {
-                        const isBill = item.kind === 'Jatuh Tempo';
-                        return `
-                          <div class="tx-row" style="cursor:default;">
-                            <span class="squircle-icon" style="width:36px;height:36px;color:${isBill ? 'var(--expense-text)' : 'var(--brand-amber)'};">
-                              ${uiIcon(isBill ? 'bill' : 'wrench', 16)}
-                            </span>
-                            <div class="tx-body">
-                              <div class="tx-title">${escapeHtml(item.title)}</div>
-                              <div class="meta-text tabular-nums">${escapeHtml(item.kind)} • ${escapeHtml(formatShortDateYmd(item.dateYmd))}</div>
-                            </div>
-                            <div class="tx-right">
-                              <div class="tx-amount ${isBill ? 'amount-expense' : ''} tabular-nums">${formatRupiah(item.nominal)}</div>
-                            </div>
-                          </div>
-                        `;
-                      })
-                      .join('')}
-                  </div>`
-            }
-          </div>
-        `
-            : ''
-        }
-      </section>
+      </section>   
 
       <!-- 5. Card Kalender Terpadu (Unified Accordion Card) -->
       <section class="neo-accordion-card ${showCalDetail ? 'is-expanded' : ''}">
@@ -997,6 +945,43 @@ export async function renderBerandaPage(
             ${WEEKDAYS.map((w) => `<span>${w}</span>`).join('')}
           </div>
           <div class="heatmap-grid">${dayCells}</div>
+          ${
+            nearest7Days.length > 0
+              ? `
+            <div style="display:flex; flex-direction:column; gap:8px; margin-top:4px; padding-top:10px; border-top:1px solid color-mix(in srgb, var(--shadow-dark) 30%, transparent);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="font-size:0.78rem; color:var(--text-primary);">Jadwal Terdekat (7 Hari)</strong>
+                <span class="meta-text tabular-nums" style="font-size:0.7rem;">${nearest7Days.length} item</span>
+              </div>
+              <div class="upcoming-grid">
+                ${nearest3Preview
+                  .map((item, idx) => {
+                    const isBill = item.kind === 'Jatuh Tempo';
+                    const isLastOdd = nearest3Preview.length % 2 === 1 && idx === nearest3Preview.length - 1;
+                    return (
+                      '<div class="upcoming-card' + (isLastOdd ? ' is-span-2' : '') + '" data-jump-cal-ymd="' + item.dateYmd + '">' +
+                        '<div style="display:flex; align-items:flex-start; gap:8px; min-width:0;">' +
+                          '<span class="squircle-icon" style="width:28px; height:28px; flex:0 0 28px; color:' + (isBill ? 'var(--expense-text)' : 'var(--brand-amber)') + ';">' +
+                            uiIcon(isBill ? 'bill' : 'wrench', 14) +
+                          '</span>' +
+                          '<div style="min-width:0;">' +
+                            '<div class="upcoming-title">' + escapeHtml(item.title) + '</div>' +
+                            '<div class="meta-text" style="font-size:0.66rem;">' + escapeHtml(item.kind) + '</div>' +
+                          '</div>' +
+                        '</div>' +
+                        '<div>' +
+                          '<div class="upcoming-amt tabular-nums">' + formatRupiah(item.nominal) + '</div>' +
+                          '<div class="meta-text tabular-nums" style="font-size:0.68rem;">' + escapeHtml(formatShortDateYmd(item.dateYmd)) + '</div>' +
+                        '</div>' +
+                      '</div>'
+                    );
+                  })
+                  .join('')}
+              </div>
+            </div>
+          `
+              : ''
+          }
         </div>
 
         <div style="display:flex; flex-direction:column; gap:10px; padding:12px 18px 18px; border-top:1px solid rgba(0,0,0,0.06);">
@@ -1048,8 +1033,10 @@ export async function renderBerandaPage(
       onOpenTx,
       onQuickAddDate,
       onOpenAccount,
+      onOpenWallets,
       isSyncing,
       onOpenAccountSettings,
+      onQuickAction,
     });
 
   container.querySelector('[data-role="theme"]')?.addEventListener('click', () => {
@@ -1075,47 +1062,134 @@ export async function renderBerandaPage(
     if (onOpenConflict && pendingConflicts[0]) onOpenConflict(pendingConflicts[0]);
   });
 
-  // Card 1: Total Saldo Aktif
-  container.querySelector('[data-role="toggle-saldo-card"]')?.addEventListener('click', () => {
-    showSaldoDetail = !showSaldoDetail;
-    rerender();
-  });
-  container.querySelector('[data-role="beranda-add-akun"]')?.addEventListener('click', (e) => {
+  // Card 1: Hero Account Carousel & Dropdown Akun Tumpuk
+  ensureScrollActivityListener();
+  const heroCarouselEl = container.querySelector('[data-role="hero-carousel"]');
+  if (heroCarouselEl) {
+    const totalReal = HERO_SLIDES.length;
+    let currentVIdx = activeHeroSlideIdx + totalReal;
+    let skipHeroScrollSync = false;
+    let heroScrollTimer = null;
+
+    const getSlideTargetLeft = (vIdx) => {
+      const target = heroCarouselEl.querySelector('[data-hero-vidx="' + vIdx + '"]');
+      if (!target) return 0;
+      const cRect = heroCarouselEl.getBoundingClientRect();
+      const tRect = target.getBoundingClientRect();
+      return tRect.left - cRect.left + heroCarouselEl.scrollLeft - (heroCarouselEl.clientWidth - target.clientWidth) / 2;
+    };
+
+    const paintActiveSlide = (vIdx) => {
+      for (const s of heroCarouselEl.querySelectorAll('[data-hero-vidx]')) {
+        const sv = Number(s.dataset.heroVidx);
+        s.classList.toggle('is-active', sv === vIdx);
+        s.style.zIndex = String(20 - Math.abs(sv - vIdx));
+      }
+    };
+
+    const snapToVIdx = (vIdx) => {
+      skipHeroScrollSync = true;
+      const prevSnap = heroCarouselEl.style.scrollSnapType;
+      heroCarouselEl.style.scrollSnapType = 'none';
+      heroCarouselEl.scrollLeft = getSlideTargetLeft(vIdx);
+      heroCarouselEl.style.scrollSnapType = prevSnap;
+      paintActiveSlide(vIdx);
+      setTimeout(() => {
+        skipHeroScrollSync = false;
+      }, 60);
+    };
+
+    // Posisi awal di salinan tengah agar bisa swipe ke kiri & kanan tanpa ujung
+    snapToVIdx(currentVIdx);
+
+    for (const slide of heroCarouselEl.querySelectorAll('[data-hero-vidx]')) {
+      slide.addEventListener('click', () => {
+        const vIdx = Number(slide.dataset.heroVidx);
+        if (vIdx === currentVIdx) {
+          if (onOpenWallets) onOpenWallets(slide.dataset.heroKey || 'Aktif');
+        } else {
+          currentVIdx = vIdx;
+          activeHeroSlideIdx = vIdx % totalReal;
+          paintActiveSlide(vIdx);
+          skipHeroScrollSync = true;
+          heroCarouselEl.scrollTo({ left: getSlideTargetLeft(vIdx), behavior: 'smooth' });
+          setTimeout(() => {
+            if (currentVIdx < totalReal || currentVIdx >= totalReal * 2) {
+              currentVIdx = activeHeroSlideIdx + totalReal;
+              snapToVIdx(currentVIdx);
+            } else {
+              skipHeroScrollSync = false;
+            }
+          }, 420);
+        }
+      });
+    }
+
+    heroCarouselEl.addEventListener('scroll', () => {
+      if (skipHeroScrollSync) return;
+      clearTimeout(heroScrollTimer);
+      heroScrollTimer = setTimeout(() => {
+        if (skipHeroScrollSync) return;
+        const cRect = heroCarouselEl.getBoundingClientRect();
+        const center = heroCarouselEl.scrollLeft + heroCarouselEl.clientWidth / 2;
+        let bestVIdx = currentVIdx;
+        let bestDist = Infinity;
+        for (const s of heroCarouselEl.querySelectorAll('[data-hero-vidx]')) {
+          const sRect = s.getBoundingClientRect();
+          const sc = sRect.left - cRect.left + heroCarouselEl.scrollLeft + sRect.width / 2;
+          const dist = Math.abs(sc - center);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestVIdx = Number(s.dataset.heroVidx);
+          }
+        }
+        currentVIdx = bestVIdx;
+        activeHeroSlideIdx = bestVIdx % totalReal;
+        paintActiveSlide(currentVIdx);
+
+        // Lompat halus ke salinan tengah ketika menyentuh ujung kiri/kanan
+        if (currentVIdx < totalReal || currentVIdx >= totalReal * 2) {
+          currentVIdx = activeHeroSlideIdx + totalReal;
+          snapToVIdx(currentVIdx);
+        }
+      }, 120);
+    });
+  }
+
+  for (const btn of container.querySelectorAll('[data-role="beranda-add-akun"]')) {
+  btn.addEventListener('click', (e) => {
     e.stopPropagation();
     openAddAkunModal({
       currentActorId,
       onSaved: () => rerender(),
     });
   });
-  for (const chip of container.querySelectorAll('[data-chip-dim]')) {
+}
+
+  for (const chip of container.querySelectorAll('[data-acc-owner]')) {
     chip.addEventListener('click', (e) => {
       e.stopPropagation();
-      filterState = toggleFilterChip(filterState, chip.dataset.chipDim, chip.dataset.chipVal);
+      activeAccOwnerId = chip.dataset.accOwner;
+      expandedAccId = null;
       rerender();
     });
   }
-  container.querySelector('[data-role="akun-search"]')?.addEventListener('input', async (e) => {
-    accountSearchQuery = e.target.value;
-    const pos = e.target.selectionStart ?? accountSearchQuery.length;
-    await rerender();
-    const nextInput = container.querySelector('[data-role="akun-search"]');
-    if (nextInput) {
-      nextInput.focus();
-      try {
-        nextInput.setSelectionRange(pos, pos);
-      } catch {}
-    }
-  });
-  container.querySelector('[data-role="reset-akun-filter"]')?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    filterState = createEmptyFilterState();
-    accountSearchQuery = '';
-    rerender();
-  });
-  for (const row of container.querySelectorAll('[data-open-account]')) {
-    row.addEventListener('click', (e) => {
+
+  for (const card of container.querySelectorAll('[data-stack-acc-id]')) {
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('[data-open-account]')) return;
+      const id = card.dataset.stackAccId;
+      expandedAccId = expandedAccId === id ? null : id;
+      for (const c of container.querySelectorAll('[data-stack-acc-id]')) {
+        c.classList.toggle('is-open', c.dataset.stackAccId === expandedAccId);
+      }
+    });
+  }
+
+  for (const btn of container.querySelectorAll('[data-open-account]')) {
+    btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (onOpenAccount) onOpenAccount(row.dataset.openAccount);
+      if (onOpenAccount) onOpenAccount(btn.dataset.openAccount);
     });
   }
 
@@ -1159,6 +1233,28 @@ export async function renderBerandaPage(
   container.querySelector('[data-role="card-recent-tx"]')?.addEventListener('click', () => {
     if (onOpenTx) onOpenTx();
   });
+  for (const btn of container.querySelectorAll('[data-quick-action]')) {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const actionType = btn.dataset.quickAction;
+      if (onQuickAction) onQuickAction(actionType);
+      else if (onQuickAddDate) onQuickAddDate(todayYmd, actionType);
+    });
+  }
+  for (const card of container.querySelectorAll('[data-stack-tx-id]')) {
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('[data-open-tx-detail]')) return;
+      const id = card.dataset.stackTxId;
+      expandedRecentTxId = expandedRecentTxId === id ? null : id;
+      rerender();
+    });
+  }
+  for (const btn of container.querySelectorAll('[data-open-tx-detail]')) {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (onOpenTx) onOpenTx(btn.dataset.openTxDetail);
+    });
+  }
 
   // Card 4: Jadwal Terdekat
   container.querySelector('[data-role="toggle-schedule-card"]')?.addEventListener('click', () => {
@@ -1188,10 +1284,18 @@ export async function renderBerandaPage(
 
   // Card 5: Kalender Terpadu
   container.querySelector('[data-role="toggle-cal-card"]')?.addEventListener('click', (e) => {
-    if (e.target.closest('label') || e.target.closest('input') || e.target.closest('[data-cal-ymd]')) return;
+    if (e.target.closest('label') || e.target.closest('input') || e.target.closest('[data-cal-ymd]') || e.target.closest('[data-jump-cal-ymd]')) return;
     showCalDetail = !showCalDetail;
     rerender();
   });
+  for (const el of container.querySelectorAll('[data-jump-cal-ymd]')) {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      selectedCalDate = el.dataset.jumpCalYmd;
+      showCalDetail = true;
+      rerender();
+    });
+  }
   for (const cell of container.querySelectorAll('[data-cal-ymd]')) {
     cell.addEventListener('click', (e) => {
       e.stopPropagation();

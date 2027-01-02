@@ -14,6 +14,7 @@ import { renderTransaksiPage } from './ui/pages/transaksiPage.js';
 import { renderBudgetPage } from './ui/pages/budgetPage.js';
 import { renderLainnyaPage } from './ui/pages/lainnyaPage.js';
 import { renderAccountDetailPage } from './ui/pages/accountDetailPage.js';
+import { renderWalletsPage } from './ui/pages/walletsPage.js';
 import { renderAccountSettingsPage } from './ui/pages/accountSettingsPage.js';
 import { showNeoToast } from './ui/components/neoFeedback.js';
 
@@ -27,6 +28,8 @@ let currentTab = 'beranda';
 let currentActorId = null;
 let selectedAccountId = null;
 let showAccountSettings = false;
+let showWalletsPage = false;
+let walletsInitialTab = 'Aktif';
 let isSyncing = false;
 
 function applyTheme(theme) {
@@ -134,6 +137,22 @@ async function renderActiveTab() {
     });
     return;
   }
+  if (showWalletsPage) {
+    await renderWalletsPage(contentEl, {
+      initialTab: walletsInitialTab,
+      currentActorId,
+      onBack: () => {
+        showWalletsPage = false;
+        renderActiveTab();
+      },
+      onOpenAccount: (accountId) => {
+        selectedAccountId = accountId;
+        renderActiveTab();
+      },
+      onAfterMutate: handleAfterLocalMutation,
+    });
+    return;
+  }
   if (currentTab === 'beranda') {
     await renderBerandaPage(contentEl, {
       currentActorId,
@@ -150,6 +169,11 @@ async function renderActiveTab() {
         selectedAccountId = accountId;
         renderActiveTab();
       },
+      onOpenWallets: (tabKey) => {
+        walletsInitialTab = tabKey || 'Aktif';
+        showWalletsPage = true;
+        renderActiveTab();
+      },
       onOpenTx: (txId) => {
         if (txId) {
           openTransactionDetailModal(txId, {
@@ -162,9 +186,16 @@ async function renderActiveTab() {
         navController.setActiveTab('transaksi');
         renderActiveTab();
       },
-      onQuickAddDate: (ymd) => {
+      onQuickAction: (actionType) => {
         openTransactionForm({
-          mode: 'Pengeluaran',
+          mode: actionType || 'Pengeluaran',
+          currentActorId,
+          onSaved: handleAfterLocalMutation,
+        });
+      },
+      onQuickAddDate: (ymd, actionType) => {
+        openTransactionForm({
+          mode: actionType || 'Pengeluaran',
           defaultDateYmd: ymd,
           currentActorId,
           onSaved: handleAfterLocalMutation,
@@ -212,6 +243,7 @@ const navController = mountBottomNav(navRootEl, {
     currentTab = tabId;
     selectedAccountId = null;
     showAccountSettings = false;
+    showWalletsPage = false;
     if (tabId !== 'beranda') resetBerandaPrivacy();
     renderActiveTab();
   },

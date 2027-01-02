@@ -27,6 +27,20 @@
 
   --nav-active-accent: var(--brand-forest);
   --overlay-backdrop: rgba(30, 43, 38, 0.35);
+
+  /* Redesign v1.6: Kartu Transaksi Tumpuk (Light) */
+  --tx-income-bg: #D4F4E4;
+  --tx-income-border: #1B9E68;
+  --tx-income-fg: #0D4B30;
+  --tx-expense-bg: #FDE0DD;
+  --tx-expense-border: #D9433E;
+  --tx-expense-fg: #6E1A16;
+  --tx-transfer-bg: #DAEAFE;
+  --tx-transfer-border: #2B6FE8;
+  --tx-transfer-fg: #14336B;
+  --tx-adjust-bg: #FDE8CF;
+  --tx-adjust-border: #D97706;
+  --tx-adjust-fg: #6B3606;
 }
 
 [data-theme='dark'] {
@@ -50,6 +64,20 @@
 
   --nav-active-accent: var(--brand-amber);
   --overlay-backdrop: rgba(14, 19, 17, 0.65);
+
+  /* Redesign v1.6: Kartu Transaksi Tumpuk (Dark) */
+  --tx-income-bg: #123B2B;
+  --tx-income-border: #2BD48B;
+  --tx-income-fg: #D2FBE8;
+  --tx-expense-bg: #451B19;
+  --tx-expense-border: #F26A64;
+  --tx-expense-fg: #FFE0DD;
+  --tx-transfer-bg: #152D52;
+  --tx-transfer-border: #60A5FA;
+  --tx-transfer-fg: #DBEAFE;
+  --tx-adjust-bg: #462B10;
+  --tx-adjust-border: #F59E0B;
+  --tx-adjust-fg: #FFECD1;
 }
 
 /* ============================================================================
@@ -133,11 +161,12 @@
 }
 
 /* ============================================================================
- * Dimensi Accent: forest (default) | ocean | terracotta | plum | slate
+ * Dimensi Accent: forest (default) | burgundy | honey | sapphire | graphite | plum
  * ============================================================================ */
 :root,
 [data-accent='forest'] {
   --brand-forest: #165A43;
+  --brand-forest-deep: #0C3628;
   --brand-amber: #F4C44E;
   --brand-amber-dark: #18201D;
   --brand-amber-glow: rgba(244, 196, 78, 0.35);
@@ -150,13 +179,45 @@
   --chart-6: #26A65B;
 }
 
+[data-accent='burgundy'] {
+  --brand-forest: #7F1D3A;
+  --brand-forest-deep: #4A0F22;
+  --brand-amber: #D4AF6A;
+  --brand-amber-dark: #1E1406;
+  --brand-amber-glow: rgba(212, 175, 106, 0.35);
+
+  --chart-1: #7F1D3A;
+  --chart-2: #D4AF6A;
+  --chart-3: #BE4B5E;
+  --chart-4: #4F46E5;
+  --chart-5: #15803D;
+  --chart-6: #0EA5E9;
+}
+
+[data-accent='honey'] {
+  --brand-forest: #B7791F;
+  --brand-forest-deep: #7C4D0E;
+  --brand-amber: #F6C453;
+  --brand-amber-dark: #1F1606;
+  --brand-amber-glow: rgba(246, 196, 83, 0.35);
+
+  --chart-1: #B7791F;
+  --chart-2: #F6C453;
+  --chart-3: #C2410C;
+  --chart-4: #15803D;
+  --chart-5: #0284C7;
+  --chart-6: #9333EA;
+}
+
+[data-accent='sapphire'],
 [data-accent='ocean'] {
-  --brand-forest: #1D4ED8;
+  --brand-forest: #1E3A8A;
+  --brand-forest-deep: #0F2154;
   --brand-amber: #38BDF8;
-  --brand-amber-dark: #0B192C;
+  --brand-amber-dark: #061A2B;
   --brand-amber-glow: rgba(56, 189, 248, 0.35);
 
-  --chart-1: #1D4ED8;
+  --chart-1: #1E3A8A;
   --chart-2: #38BDF8;
   --chart-3: #0D9488;
   --chart-4: #6366F1;
@@ -164,36 +225,10 @@
   --chart-6: #EC4899;
 }
 
-[data-accent='terracotta'] {
-  --brand-forest: #B45309;
-  --brand-amber: #F59E0B;
-  --brand-amber-dark: #1C1308;
-  --brand-amber-glow: rgba(245, 158, 11, 0.35);
-
-  --chart-1: #C2410C;
-  --chart-2: #F59E0B;
-  --chart-3: #15803D;
-  --chart-4: #0284C7;
-  --chart-5: #9333EA;
-  --chart-6: #E11D48;
-}
-
-[data-accent='plum'] {
-  --brand-forest: #6D28D9;
-  --brand-amber: #C084FC;
-  --brand-amber-dark: #1B1026;
-  --brand-amber-glow: rgba(192, 132, 252, 0.35);
-
-  --chart-1: #6D28D9;
-  --chart-2: #C084FC;
-  --chart-3: #EC4899;
-  --chart-4: #3B82F6;
-  --chart-5: #14B8A6;
-  --chart-6: #F59E0B;
-}
-
+[data-accent='graphite'],
 [data-accent='slate'] {
-  --brand-forest: #334155;
+  --brand-forest: #27303F;
+  --brand-forest-deep: #141922;
   --brand-amber: #94A3B8;
   --brand-amber-dark: #0F172A;
   --brand-amber-glow: rgba(148, 163, 184, 0.35);
@@ -204,6 +239,21 @@
   --chart-4: #10B981;
   --chart-5: #F59E0B;
   --chart-6: #EF4444;
+}
+
+[data-accent='plum'] {
+  --brand-forest: #5B21B6;
+  --brand-forest-deep: #35116E;
+  --brand-amber: #C084FC;
+  --brand-amber-dark: #1A0B2E;
+  --brand-amber-glow: rgba(192, 132, 252, 0.35);
+
+  --chart-1: #5B21B6;
+  --chart-2: #C084FC;
+  --chart-3: #EC4899;
+  --chart-4: #3B82F6;
+  --chart-5: #14B8A6;
+  --chart-6: #F59E0B;
 }
 
 :root {
@@ -245,6 +295,24 @@
   --z-speed-dial: 60;
   --z-modal: 100;
   --z-toast: 150;
+  --z-keypad: 120;
+
+  /* Redesign v1.6: Alias Aksen & Jarak Modular */
+  --accent: var(--brand-forest);
+  --accent-deep: var(--brand-forest-deep);
+  --accent-pair: var(--brand-amber);
+  --accent-ink: #FFFFFF;
+  --section-gap: 20px;
+  --card-gap: 12px;
+  --stack-overlap: 16px;
+  --radius-sheet: 28px;
+  --keypad-btn-h: 58px;
+
+  /* Redesign v1.6: Animasi Kurva Asimetris (Buka Halus, Tutup Cepat) */
+  --anim-open: 340ms;
+  --anim-close: 170ms;
+  --ease-open: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-close: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 /* Base Reset */

@@ -11,7 +11,8 @@
   padding: 16px 16px calc(116px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--section-gap);
+  position: relative; z-index: 1;
 }
 
 .page-header {
@@ -488,12 +489,13 @@
   backdrop-filter: blur(2px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s ease;
+  transition: opacity var(--anim-close) var(--ease-close);
 }
 
 .speed-dial-backdrop.is-open {
   opacity: 1;
   pointer-events: auto;
+  transition: opacity var(--anim-open) var(--ease-open);
 }
 
 .speed-dial-menu {
@@ -508,13 +510,14 @@
   opacity: 0;
   transform: translateY(12px);
   pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+ transition: opacity var(--anim-close) var(--ease-close), transform var(--anim-close) var(--ease-close);
 }
 
 .speed-dial-menu.is-open {
   opacity: 1;
   transform: translateY(0);
   pointer-events: auto;
+  transition: opacity var(--anim-open) var(--ease-open), transform var(--anim-open) var(--ease-open);
 }
 
 .speed-dial-item {
@@ -1014,7 +1017,7 @@ input[type='number'].neo-input::-webkit-outer-spin-button {
   font-weight: 600;
   color: var(--text-primary);
   border-left: 4px solid var(--nav-active-accent);
-  animation: neoToastIn 0.2s ease;
+  animation: neoToastIn var(--anim-open) var(--ease-open);
 }
 
 .neo-toast.is-success {
@@ -1032,7 +1035,7 @@ input[type='number'].neo-input::-webkit-outer-spin-button {
 .neo-toast.is-leaving {
   opacity: 0;
   transform: translateY(-8px);
-  transition: opacity 0.18s ease, transform 0.18s ease;
+  transition: opacity var(--anim-close) var(--ease-close), transform var(--anim-close) var(--ease-close);
 }
 
 @keyframes neoToastIn {
@@ -1253,12 +1256,13 @@ input[type='number'].neo-input::-webkit-outer-spin-button {
   align-items: center;
   justify-content: center;
   color: var(--text-secondary);
-  transition: transform 0.2s ease, color 0.2s ease;
+  transition: transform var(--anim-close) var(--ease-close), color var(--anim-close) var(--ease-close);
 }
 
 .neo-accordion-card.is-expanded .neo-accordion-chevron {
   transform: rotate(180deg);
   color: var(--nav-active-accent);
+  transition: transform var(--anim-open) var(--ease-open), color var(--anim-open) var(--ease-open);
 }
 
 .neo-accordion-body {
@@ -1425,4 +1429,2383 @@ input[type='number'].neo-input::-webkit-outer-spin-button {
 .neo-progress-track {
   background: var(--bg-surface-alt);
   border: var(--surface-border);
+}
+
+/* ============================================================================
+ * Redesign v1.6 — Latar Adaptif per Style & Komponen Modular Baru
+ * ============================================================================ */
+
+/* Latar adaptif mengikuti palet warna aktif (accent & accent-pair) */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -15%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--anim-open) var(--ease-open);
+}
+
+/* Neomorphism: pendaran lembut bernapas lambat agar shadow tetap tajam */
+[data-style='neo'] body::before,
+:root:not([data-style]) body::before {
+  opacity: 1;
+  background:
+    radial-gradient(58% 46% at 10% 4%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 68%),
+    radial-gradient(52% 44% at 92% 90%, color-mix(in srgb, var(--accent-pair) 10%, transparent), transparent 70%);
+  filter: blur(18px);
+  animation: mm2NeoBreath 24s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+/* Claymorphism: gelembung warna pastel melayang halus */
+[data-style='clay'] body::before {
+  opacity: 1;
+  background:
+    radial-gradient(54% 46% at 12% 10%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 66%),
+    radial-gradient(52% 48% at 88% 20%, color-mix(in srgb, var(--accent-pair) 18%, transparent), transparent 68%),
+    radial-gradient(58% 48% at 48% 96%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%);
+  filter: blur(22px);
+  animation: mm2ClayFloat 20s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Glassmorphism: aurora mesh hidup di belakang kartu kaca */
+[data-style='glass'] body::before {
+  opacity: 1;
+  background:
+    radial-gradient(46% 42% at 18% 14%, color-mix(in srgb, var(--accent) 40%, transparent), transparent 64%),
+    radial-gradient(44% 40% at 84% 22%, color-mix(in srgb, var(--accent-pair) 38%, transparent), transparent 64%),
+    radial-gradient(48% 44% at 72% 86%, color-mix(in srgb, var(--accent) 32%, transparent), transparent 66%),
+    radial-gradient(40% 36% at 22% 82%, color-mix(in srgb, var(--accent-pair) 26%, transparent), transparent 68%);
+  filter: blur(30px);
+  animation: mm2GlassAurora 16s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Minimalist: sapuan cahaya atas bergeser perlahan, tetap bersih */
+[data-style='minimal'] body::before {
+  opacity: 1;
+  background:
+    radial-gradient(75% 38% at 50% -4%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 68%),
+    radial-gradient(48% 30% at 85% 100%, color-mix(in srgb, var(--accent-pair) 9%, transparent), transparent 70%);
+  animation: mm2MinimalSweep 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes mm2NeoBreath {
+  0% { transform: translate3d(-1.5%, -1%, 0) scale(1); opacity: 0.85; }
+  100% { transform: translate3d(1.5%, 1.5%, 0) scale(1.04); opacity: 1; }
+}
+
+@keyframes mm2ClayFloat {
+  0% { transform: translate3d(-2%, 0, 0) scale(1); }
+  50% { transform: translate3d(2%, -2%, 0) scale(1.05); }
+  100% { transform: translate3d(0, 2%, 0) scale(1.02); }
+}
+
+@keyframes mm2GlassAurora {
+  0% { transform: translate3d(-3%, -2%, 0) scale(1); }
+  50% { transform: translate3d(2.5%, 2%, 0) scale(1.06); }
+  100% { transform: translate3d(-1.5%, 3%, 0) scale(1.03); }
+}
+
+@keyframes mm2MinimalSweep {
+  0% { transform: translate3d(-2%, 0, 0); }
+  100% { transform: translate3d(2%, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none !important;
+  }
+}
+
+/* Hero Card Kontras Tinggi (Beranda) */
+.hero-card {
+  position: relative;
+  border-radius: var(--radius-hero);
+  padding: 20px;
+  color: var(--accent-ink);
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-deep) 100%);
+  box-shadow: var(--neo-raised);
+  border: 1px solid color-mix(in srgb, #ffffff 16%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+}
+
+[data-style='glass'] .hero-card {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 86%, transparent) 0%,
+    color-mix(in srgb, var(--accent-deep) 88%, transparent) 100%
+  );
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.hero-card-label {
+  font-size: var(--text-meta);
+  font-weight: 600;
+  opacity: 0.88;
+}
+
+.hero-card-balance {
+  margin: 4px 0 0;
+  font-size: var(--text-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  color: var(--accent-ink);
+}
+
+/* 3 Tombol Aksi Cepat di Hero Card */
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.quick-action-btn {
+  min-height: var(--touch-min);
+  padding: 10px 8px;
+  border-radius: var(--radius-input);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform var(--anim-close) var(--ease-close), background var(--anim-close) var(--ease-close);
+}
+
+.quick-action-btn:active {
+  transform: scale(0.96);
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.quick-action-btn.is-primary {
+  background: var(--accent-pair);
+  color: var(--brand-amber-dark);
+  border-color: transparent;
+}
+
+/* Jadwal Terdekat — Grid 2 Kolom */
+.upcoming-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--card-gap);
+}
+
+.upcoming-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--neo-raised-sm);
+  border: var(--surface-border);
+  backdrop-filter: var(--surface-backdrop);
+  -webkit-backdrop-filter: var(--surface-backdrop);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+/* Kartu Transaksi Tumpuk — Expandable Accordion */
+.tx-stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.tx-stack-card {
+  position: relative;
+  border-radius: var(--radius-card);
+  padding: 14px 16px 26px;
+  margin-top: calc(var(--stack-overlap) * -1);
+  border: 1px solid var(--tx-border);
+  background: var(--tx-bg);
+  color: var(--tx-fg);
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    margin var(--anim-close) var(--ease-close),
+    padding var(--anim-close) var(--ease-close),
+    transform var(--anim-close) var(--ease-close),
+    box-shadow var(--anim-close) var(--ease-close);
+}
+
+[data-style='glass'] .tx-stack-card {
+  background: color-mix(in srgb, var(--tx-bg) 86%, transparent);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+}
+
+.tx-stack-card:first-child {
+  margin-top: 0;
+}
+
+.tx-stack-card:last-child {
+  padding-bottom: 16px;
+}
+
+.tx-stack-card.is-open {
+  margin-top: 10px;
+  margin-bottom: 10px;
+  padding-bottom: 16px;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.14);
+  z-index: 2;
+  transition:
+    margin var(--anim-open) var(--ease-open),
+    padding var(--anim-open) var(--ease-open),
+    transform var(--anim-open) var(--ease-open),
+    box-shadow var(--anim-open) var(--ease-open);
+}
+
+.tx-stack-card.is-open:first-child {
+  margin-top: 0;
+}
+
+.tx-stack-card.is-open + .tx-stack-card {
+  margin-top: 0;
+  transition: margin var(--anim-open) var(--ease-open);
+}
+
+.tx-stack-card.is-income {
+  --tx-bg: var(--tx-income-bg);
+  --tx-border: var(--tx-income-border);
+  --tx-fg: var(--tx-income-fg);
+}
+
+.tx-stack-card.is-expense {
+  --tx-bg: var(--tx-expense-bg);
+  --tx-border: var(--tx-expense-border);
+  --tx-fg: var(--tx-expense-fg);
+}
+
+.tx-stack-card.is-transfer {
+  --tx-bg: var(--tx-transfer-bg);
+  --tx-border: var(--tx-transfer-border);
+  --tx-fg: var(--tx-transfer-fg);
+}
+
+.tx-stack-card.is-adjust {
+  --tx-bg: var(--tx-adjust-bg);
+  --tx-border: var(--tx-adjust-border);
+  --tx-fg: var(--tx-adjust-fg);
+}
+
+.tx-stack-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.tx-stack-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tx-stack-badges {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.tx-stack-owner {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--accent-deep);
+  color: #ffffff;
+  border: 2px solid var(--tx-bg);
+  font-size: 0.58rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.tx-stack-cat {
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tx-stack-sub {
+  font-size: 0.76rem;
+  opacity: 0.84;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tx-stack-right {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.tx-stack-amt {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.tx-stack-date {
+  font-size: 0.72rem;
+  opacity: 0.8;
+  margin-top: 2px;
+}
+
+.tx-stack-detail {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: 0;
+  transition:
+    grid-template-rows var(--anim-close) var(--ease-close),
+    opacity 120ms var(--ease-close),
+    margin-top var(--anim-close) var(--ease-close);
+}
+
+.tx-stack-card.is-open .tx-stack-detail {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 12px;
+  transition:
+    grid-template-rows var(--anim-open) var(--ease-open),
+    opacity 240ms var(--ease-open) 60ms,
+    margin-top var(--anim-open) var(--ease-open);
+}
+
+.tx-stack-detail-inner {
+  overflow: hidden;
+}
+
+.tx-stack-detail-box {
+  border-top: 1px dashed color-mix(in srgb, var(--tx-fg) 24%, transparent);
+  padding-top: 10px;
+  display: grid;
+  gap: 6px;
+  font-size: 0.78rem;
+}
+
+/* Bottom Sheet Universal (tutup dengan gestur slide-down) */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: var(--overlay-backdrop);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--anim-close) var(--ease-close);
+}
+
+.sheet-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity var(--anim-open) var(--ease-open);
+}
+
+.sheet {
+  width: 100%;
+  max-width: var(--app-max-width);
+  max-height: 92dvh;
+  background: var(--bg-surface);
+  border: var(--surface-border);
+  border-bottom: none;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.22);
+  backdrop-filter: var(--surface-backdrop);
+  -webkit-backdrop-filter: var(--surface-backdrop);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateY(100%);
+  transition: transform var(--anim-close) var(--ease-close);
+  will-change: transform;
+}
+
+.sheet-backdrop.is-open .sheet {
+  transform: translateY(0);
+  transition: transform var(--anim-open) var(--ease-open);
+}
+
+.sheet.is-dragging {
+  transition: none !important;
+}
+
+.sheet-handle-zone {
+  padding: 10px 16px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: grab;
+  touch-action: none;
+  flex-shrink: 0;
+}
+
+.sheet-handle {
+  width: 44px;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--text-secondary) 42%, transparent);
+}
+
+.sheet-body {
+  padding: 0 18px calc(22px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sheet-body > * {
+  flex-shrink: 0;
+}
+
+/* Batch / Step Tracker dengan Informasi per Langkah */
+.batch-tracker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-input);
+  background: var(--bg-surface-alt);
+  border: var(--surface-border);
+}
+
+.batch-steps {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.batch-step {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.batch-step-bar {
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--text-secondary) 24%, transparent);
+  transition: background var(--anim-open) var(--ease-open);
+}
+
+.batch-step.is-done .batch-step-bar {
+  background: var(--income-text);
+}
+
+.batch-step.is-active .batch-step-bar {
+  background: var(--accent);
+}
+
+.batch-step-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.batch-step.is-active .batch-step-label {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.batch-step.is-done .batch-step-label {
+  color: var(--income-text);
+}
+
+.batch-hint {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Account Hero Card (Warna Brand dari DB + Avatar Pemilik) & Swap Button */
+.acc-hero-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.acc-hero {
+  border-radius: var(--radius-card);
+  padding: 14px 16px;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--acc-color, var(--accent)) 0%, var(--acc-deep, var(--accent-deep)) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: var(--neo-raised-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: background var(--anim-open) var(--ease-open);
+}
+
+[data-style='glass'] .acc-hero {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--acc-color, var(--accent)) 84%, transparent) 0%,
+    color-mix(in srgb, var(--acc-deep, var(--accent-deep)) 88%, transparent) 100%
+  );
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+.acc-hero-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.acc-owner-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.22);
+  border: 2px solid rgba(255, 255, 255, 0.6);
+}
+
+.swap-fab {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--bg-surface);
+  background: var(--accent-pair);
+  color: var(--brand-amber-dark);
+  box-shadow: var(--neo-raised-sm);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 3;
+  transition: transform var(--anim-close) var(--ease-close);
+}
+
+.swap-fab:active {
+  transform: translate(-50%, -50%) rotate(180deg) scale(0.94);
+}
+
+/* Custom Numeric Keypad Tray (Tombol Besar & Lega) */
+.keypad-tray {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-keypad);
+  margin: 0 auto;
+  max-width: var(--app-max-width);
+  background: var(--bg-surface-alt);
+  border-top: var(--surface-border);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.18);
+  backdrop-filter: var(--surface-backdrop);
+  -webkit-backdrop-filter: var(--surface-backdrop);
+  padding: 12px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  transform: translateY(105%);
+  transition: transform var(--anim-close) var(--ease-close);
+}
+
+.keypad-tray.is-open {
+  transform: translateY(0);
+  transition: transform var(--anim-open) var(--ease-open);
+}
+
+.keypad-btn {
+  min-height: var(--keypad-btn-h);
+  border: var(--surface-border);
+  border-radius: 16px;
+  background: var(--bg-surface);
+  box-shadow: var(--neo-raised-sm);
+  color: var(--text-primary);
+  font-size: 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+
+.keypad-btn:active {
+  transform: scale(0.96);
+  box-shadow: var(--neo-inset-sm);
+}
+
+.keypad-btn.is-accent {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* ============================================================================
+ * Redesign v1.6 — Fase R2: Hero Breakdown, Notched Account Card & Filter Strip
+ * ============================================================================ */
+
+.hero-type-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hero-type-pill {
+  border-radius: 14px;
+  padding: 9px 10px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hero-type-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.hero-type-val {
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Odd item spanning full width on 2-col Upcoming Grid */
+.upcoming-card.is-span-2 {
+  grid-column: 1 / -1;
+}
+
+.upcoming-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.upcoming-amt {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--expense-text);
+}
+
+/* Filter Strip 1 Baris Hemat Ruang */
+.chip-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  scrollbar-width: none;
+}
+
+.chip-strip::-webkit-scrollbar {
+  display: none;
+}
+
+/* Notched Account Card (inspirasi referensi tab pemilik + badge jenis) */
+.acc-notch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.acc-notch-card {
+  position: relative;
+  border-radius: 20px;
+  background: var(--bg-surface);
+  border: 1px solid color-mix(in srgb, var(--acc-color, var(--accent)) 28%, transparent);
+  box-shadow: var(--neo-raised-sm);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform var(--anim-close) var(--ease-close), box-shadow var(--anim-close) var(--ease-close);
+}
+
+.acc-notch-card:active {
+  transform: scale(0.985);
+}
+
+[data-style='glass'] .acc-notch-card {
+  background: color-mix(in srgb, var(--bg-surface) 84%, transparent);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+}
+
+.acc-notch-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px 6px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--acc-color, var(--accent)) 18%, transparent) 0%,
+    transparent 65%
+  );
+  border-bottom: 1px solid color-mix(in srgb, var(--shadow-dark) 26%, transparent);
+}
+
+.acc-notch-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid color-mix(in srgb, var(--acc-color, var(--accent)) 45%, transparent);
+  color: var(--text-primary);
+  background: var(--bg-surface-alt);
+}
+
+.acc-notch-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.acc-notch-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--acc-color, var(--accent));
+  color: #ffffff;
+  font-size: 0.64rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.acc-notch-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+}
+
+.acc-notch-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.acc-notch-name {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.acc-notch-sub {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.acc-notch-bal {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* ============================================================================
+ * Redesign v1.6 — Mini-Fase R2b: Floating Dock Center FAB Focal Point
+ * ============================================================================ */
+.floating-dock.is-center-fab {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr auto 1fr 1fr;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+}
+
+.floating-dock.is-center-fab .dock-tab {
+  width: 100%;
+  padding: 0 8px;
+}
+
+.floating-dock.is-center-fab .dock-tab.active {
+  padding: 0 10px;
+}
+
+.floating-dock.is-center-fab .dock-tab.active .dock-label {
+  display: none;
+}
+
+.dock-fab.is-center {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  margin-top: -28px;
+  border: 4px solid var(--bg-app);
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-deep) 100%);
+  color: var(--accent-ink);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 42%, transparent);
+}
+
+.dock-fab.is-center svg {
+  width: 26px;
+  height: 26px;
+}
+
+.speed-dial-menu {
+  left: 50%;
+  right: auto;
+  align-items: flex-end;
+  transform: translate(-50%, 14px);
+}
+
+.speed-dial-menu.is-open {
+  transform: translate(-50%, 0);
+}
+
+.speed-dial-item {
+  width: 100%;
+  justify-content: flex-end;
+}
+
+/* ==========================================================================
+ * Redesign v1.6 (R2 Final) — Hero Carousel Bertumpuk, Dropdown Akun & Scrollbar
+ * ========================================================================== */
+
+/* Scrollbar global mengikuti tema & palet warna + microanimation saat scroll */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--accent) 42%, transparent) transparent;
+}
+html.is-scrolling * {
+  scrollbar-color: color-mix(in srgb, var(--accent) 78%, transparent) transparent;
+}
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--accent) 38%, transparent);
+  border-radius: 999px;
+  transition: background 220ms var(--ease-open), box-shadow 220ms var(--ease-open);
+}
+html.is-scrolling ::-webkit-scrollbar-thumb,
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--accent) 82%, transparent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+/* Hero Account Carousel — bertumpuk ke samping, align center, tanpa dot */
+.hero-carousel {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 18px 10% 34px;
+  margin: -10px 0 -22px;
+  scrollbar-width: none;
+}
+.hero-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.hero-slide {
+  position: relative;
+  overflow: hidden;
+  flex: 0 0 90%;
+  scroll-snap-align: center;
+  margin-left: -28px;
+  border-radius: var(--radius-hero, 26px);
+  padding: 16px 16px 12px;
+  min-height: 138px;
+  color: var(--text-primary);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--bg-surface) 92%, var(--accent) 8%) 0%,
+    var(--bg-surface) 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, rgba(128, 128, 128, 0.2));
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  opacity: 0.78;
+  filter: brightness(0.84) blur(0.6px);
+  transform: scale(0.91) translateY(3px);
+  transform-origin: center center;
+  transition:
+    opacity var(--anim-open) var(--ease-open),
+    filter var(--anim-open) var(--ease-open),
+    transform var(--anim-open) var(--ease-open),
+    background var(--anim-open) var(--ease-open),
+    color var(--anim-open) var(--ease-open),
+    box-shadow var(--anim-open) var(--ease-open),
+    border-color var(--anim-open) var(--ease-open);
+}
+[data-theme='dark'] .hero-slide:not(.is-active) {
+  filter: brightness(0.72) blur(0.7px);
+}
+.hero-slide:first-child {
+  margin-left: 0;
+}
+.hero-slide.is-active {
+  opacity: 1;
+  filter: none;
+  transform: scale(1) translateY(0);
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.22);
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-deep) 100%);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--accent-deep) 28%, transparent);
+}
+.hero-slide.is-active .hero-balance,
+.hero-slide.is-active .hero-label,
+.hero-slide.is-active .hero-pill {
+  color: #FFFFFF;
+}
+.hero-slide::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 92% 18%, rgba(255, 255, 255, 0.18) 0%, transparent 48%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--anim-open) var(--ease-open);
+}
+.hero-slide.is-active::after {
+  opacity: 1;
+}
+
+.hero-watermark {
+  position: absolute;
+  right: -10px;
+  bottom: -14px;
+  width: 96px;
+  height: 96px;
+  color: var(--accent);
+  opacity: 0.14;
+  pointer-events: none;
+  transform: rotate(-8deg);
+  transition:
+    opacity var(--anim-open) var(--ease-open),
+    color var(--anim-open) var(--ease-open),
+    transform var(--anim-open) var(--ease-open);
+}
+.hero-slide.is-active .hero-watermark {
+  color: #FFFFFF;
+  opacity: 0.16;
+  transform: rotate(-4deg) scale(1.06);
+}
+.hero-watermark svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hero-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.hero-title-group {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.hero-icon-badge {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  transition:
+    background var(--anim-open) var(--ease-open),
+    color var(--anim-open) var(--ease-open),
+    border-color var(--anim-open) var(--ease-open);
+}
+.hero-icon-badge svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+.hero-slide.is-active .hero-icon-badge {
+  background: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.hero-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  opacity: 0.94;
+  white-space: nowrap;
+}
+.hero-balance {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(1.22rem, 5.2vw, 1.56rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-align: center;
+  padding: 2px 0;
+}
+/* Morph bawah Hero Card: 1 tombol "N akun" <-> 4 tombol (Semua, Zirul, Syahla + Tambah) */
+.hero-bottom-bar {
+  position: relative;
+  z-index: 2;
+  min-height: 28px;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hero-bottom-pill {
+  display: flex;
+  justify-content: center;
+  transition: opacity 180ms var(--ease-close), transform 220ms var(--ease-close);
+}
+.hero-slide.is-active.is-expanded .hero-bottom-pill {
+  display: none;
+}
+.hero-morph-controls {
+  display: none;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  animation: mm2MorphIn 280ms var(--ease-open) both;
+}
+.hero-slide.is-active.is-expanded .hero-morph-controls {
+  display: flex;
+}
+@keyframes mm2MorphIn {
+  from { opacity: 0; transform: translateY(6px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.hero-morph-owners {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.hero-morph-owners::-webkit-scrollbar { display: none; }
+.hero-morph-chip {
+  flex: 0 0 auto;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  transition: background 180ms var(--ease-open), transform 140ms var(--ease-open);
+}
+.hero-morph-chip:active { transform: scale(0.94); }
+.hero-morph-chip.is-active {
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--accent-deep);
+  border-color: transparent;
+}
+.hero-morph-add {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.44);
+}
+.hero-pill {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(128, 128, 128, 0.14);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.hero-slide.is-active .hero-pill {
+  background: rgba(255, 255, 255, 0.18);
+}
+.hero-chev {
+  display: inline-flex;
+  transition: transform var(--anim-close) var(--ease-close);
+}
+.hero-slide.is-active.is-expanded .hero-chev {
+  transform: rotate(180deg);
+  transition: transform var(--anim-open) var(--ease-open);
+}
+
+/* Dropdown detail akun — lebar disamakan persis dengan Hero Card (72% center) */
+.acc-dropdown-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: -12px;
+  transition:
+    grid-template-rows var(--anim-close) var(--ease-close),
+    opacity 120ms var(--ease-close),
+    margin-top var(--anim-close) var(--ease-close);
+}
+.acc-dropdown-wrap.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 0;
+  transition:
+    grid-template-rows var(--anim-open) var(--ease-open),
+    opacity 260ms var(--ease-open) 60ms,
+    margin-top var(--anim-open) var(--ease-open);
+}
+.acc-dropdown-inner {
+  overflow: hidden;
+}
+.acc-detail-shell {
+  width: 72%;
+  max-width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+/* Tali vertikal yang turun dari bawah Hero Card mengikat lubang avatar semua kartu */
+.acc-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 4px 6px 20px;
+}
+.acc-stack::before {
+  content: '';
+  position: absolute;
+  left: 20px;
+  top: -14px;
+  bottom: 30px;
+  width: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    var(--accent) 0%,
+    color-mix(in srgb, var(--accent) 55%, transparent) 100%
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+.acc-stack::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  top: -16px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--bg-app);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.acc-stack-card {
+  position: relative;
+  z-index: 2;
+  border-radius: 18px;
+  padding: 0;
+  margin-top: 0;
+  cursor: pointer;
+  color: var(--text-primary);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--bg-surface) 92%, var(--accent) 8%) 0%,
+    var(--bg-surface) 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, rgba(128, 128, 128, 0.2));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition:
+    transform var(--anim-close) var(--ease-close),
+    box-shadow var(--anim-close) var(--ease-close),
+    border-color var(--anim-close) var(--ease-close);
+}
+.acc-stack-card.is-open {
+  border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.14);
+  transition:
+    transform var(--anim-open) var(--ease-open),
+    box-shadow var(--anim-open) var(--ease-open),
+    border-color var(--anim-open) var(--ease-open);
+}
+.acc-stack-av {
+  position: absolute;
+  left: -13px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 2.5px solid var(--bg-surface);
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+}
+.acc-stack-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: stretch;
+  min-height: 58px;
+}
+
+/* Panel logo full kiri + aksen titik-titik potong seperti tiket (putih tegas) */
+.acc-stack-logo {
+  position: relative;
+  width: 68px;
+  flex: 0 0 68px;
+  padding: 6px 10px 6px 14px;
+  border-radius: 17px 0 0 17px;
+  background: rgba(255, 255, 255, 0.96);
+  display: grid;
+  place-items: center;
+  overflow: visible;
+  border-right: 2px dotted #FFFFFF;
+  box-shadow: 1px 0 0 rgba(128, 128, 128, 0.16);
+}
+.acc-stack-logo::before,
+.acc-stack-logo::after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg-app, #E8ECF0);
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, rgba(128, 128, 128, 0.18));
+  z-index: 3;
+}
+.acc-stack-logo::before { top: -5px; }
+.acc-stack-logo::after { bottom: -5px; }
+.acc-stack-logo .neo-account-logo-badge {
+  width: 100% !important;
+  height: 100% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+.acc-stack-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.acc-stack-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px 12px 14px;
+}
+.acc-stack-expand-inner {
+  padding: 0 14px;
+}
+.acc-stack-card.is-open .acc-stack-expand-inner {
+  padding: 0 14px 12px;
+}
+.acc-stack-card.is-open .acc-stack-expand-inner {
+  padding: 0 16px 12px;
+}
+.acc-stack-hint {
+  font-size: 0.66rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text-secondary);
+  white-space: normal;
+  word-break: break-word;
+}
+.acc-stack-bal {
+  flex: 0 0 auto;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.acc-stack-expand {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--anim-close) var(--ease-close),
+    opacity 120ms var(--ease-close);
+}
+.acc-stack-card.is-open .acc-stack-expand {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--anim-open) var(--ease-open),
+    opacity 220ms var(--ease-open) 60ms;
+}
+.acc-stack-expand-inner {
+  overflow: hidden;
+}
+.acc-stack-expand-box {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed color-mix(in srgb, var(--accent) 28%, transparent);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.acc-empty-card {
+  border-radius: 16px;
+  padding: 16px 14px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: 1px dashed color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+/* Quick Actions terpisah di bawah Hero / Dropdown — kontras jelas & warna ikon senada FAB */
+.quick-actions-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.quick-actions-bar .quick-action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 10px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--qa-c, var(--accent)) 28%, rgba(128, 128, 128, 0.2));
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: transform 150ms var(--ease-open), box-shadow 150ms var(--ease-open), border-color 150ms var(--ease-open);
+}
+.quick-actions-bar .quick-action-btn:active {
+  transform: scale(0.96);
+}
+.quick-actions-bar .quick-action-btn.is-expense {
+  --qa-c: var(--tx-expense-border, #D9433E);
+  --qa-bg: var(--tx-expense-bg, #FDE0DD);
+}
+.quick-actions-bar .quick-action-btn.is-income {
+  --qa-c: var(--tx-income-border, #1B9E68);
+  --qa-bg: var(--tx-income-bg, #D4F4E4);
+}
+.quick-actions-bar .quick-action-btn.is-transfer {
+  --qa-c: var(--tx-transfer-border, #2B6FE8);
+  --qa-bg: var(--tx-transfer-bg, #DAEAFE);
+}
+.qa-icon-badge {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: var(--qa-bg);
+  color: var(--qa-c);
+}
+/* ==========================================================================
+ * Redesign v1.6 — Polish Tali Akun, Gradasi Logo & Fix Expand Detail Akun
+ * ========================================================================== */
+
+/* Tali menyambung mulus tepat dari bawah Hero Card menembus tengah avatar */
+.acc-dropdown-wrap.is-open {
+  margin-top: -12px;
+}
+.acc-detail-shell {
+  padding-top: 0;
+}
+.acc-stack {
+  padding: 10px 4px 8px 20px;
+}
+.acc-stack::before {
+  left: 19px;
+  top: 0;
+  bottom: 30px;
+  width: 2px;
+  background: linear-gradient(
+    180deg,
+    var(--accent) 0%,
+    color-mix(in srgb, var(--accent) 45%, transparent) 100%
+  );
+}
+.acc-stack::after {
+  display: none;
+}
+
+/* Hilangkan titik tiket & border putus -> gradasi lembut menyatu ke card */
+.acc-stack-logo {
+  width: 74px;
+  flex: 0 0 74px;
+  padding: 6px 16px 6px 14px;
+  border-radius: 17px 0 0 17px;
+  border-right: none;
+  box-shadow: none;
+  overflow: hidden;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 255, 255, 0.86) 62%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+.acc-stack-logo::before,
+.acc-stack-logo::after {
+  display: none;
+}
+[data-theme='dark'] .acc-stack-logo {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(255, 255, 255, 0.72) 58%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+.acc-stack-info {
+  padding: 12px 14px 12px 4px;
+}
+
+/* Fix expand detail saat kartu akun diklik */
+.acc-stack-expand {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--anim-close) var(--ease-close),
+    opacity 120ms var(--ease-close);
+}
+.acc-stack-card.is-open .acc-stack-expand {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--anim-open) var(--ease-open),
+    opacity 220ms var(--ease-open) 60ms;
+}
+.acc-stack-expand-inner {
+  overflow: hidden;
+  padding: 0 14px;
+}
+.acc-stack-card.is-open .acc-stack-expand-inner {
+  padding: 0 14px 12px;
+}
+.acc-stack-expand-box {
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 1px dashed color-mix(in srgb, var(--accent) 28%, transparent);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+/* ==========================================================================
+ * Redesign v1.6 — Detail Akun Stacked Menyatu di Bawah Hero (Tanpa Tali)
+ * ========================================================================== */
+
+.acc-dropdown-wrap {
+  position: relative;
+  z-index: 1;
+}
+.acc-dropdown-wrap.is-open {
+  margin-top: -42px;
+}
+.acc-dropdown-inner {
+  overflow: visible;
+}
+.acc-dropdown-wrap:not(.is-open) .acc-dropdown-inner {
+  overflow: hidden;
+}
+.acc-detail-shell {
+  width: 72%;
+  max-width: 100%;
+  margin: 0 auto;
+  padding-top: 0;
+}
+
+/* Hapus tali vertikal & pin */
+.acc-stack::before,
+.acc-stack::after {
+  display: none !important;
+}
+
+/* Daftar akun stacked menyatu tepat di belakang/bawah Hero Card */
+.acc-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 20px 0 8px 0;
+}
+.acc-stack-card {
+  position: relative;
+  border-radius: 0 0 20px 20px;
+  margin-top: -12px;
+  padding-top: 12px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+  transition:
+    margin var(--anim-close) var(--ease-close),
+    padding var(--anim-close) var(--ease-close),
+    border-radius var(--anim-close) var(--ease-close),
+    box-shadow var(--anim-close) var(--ease-close),
+    border-color var(--anim-close) var(--ease-close);
+}
+.acc-stack-card:first-child {
+  margin-top: 0;
+  padding-top: 16px;
+}
+.acc-stack-card .acc-stack-logo {
+  border-radius: 0 0 0 19px;
+}
+.acc-stack-card.is-open {
+  border-radius: 18px;
+  margin-top: 8px;
+  margin-bottom: 10px;
+  padding-top: 0;
+  z-index: 6;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.14);
+  transition:
+    margin var(--anim-open) var(--ease-open),
+    padding var(--anim-open) var(--ease-open),
+    border-radius var(--anim-open) var(--ease-open),
+    box-shadow var(--anim-open) var(--ease-open),
+    border-color var(--anim-open) var(--ease-open);
+}
+.acc-stack-card.is-open:first-child {
+  margin-top: 22px;
+}
+.acc-stack-card.is-open .acc-stack-logo {
+  border-radius: 17px 0 0 17px;
+}
+.acc-stack-card.is-open + .acc-stack-card {
+  margin-top: 0;
+  padding-top: 0;
+  border-radius: 18px;
+}
+.acc-stack-card.is-open + .acc-stack-card .acc-stack-logo {
+  border-radius: 17px 0 0 17px;
+}
+/* Avatar tetap rapi di tepi kiri tengah kartu tanpa tertimpa tali */
+.acc-stack-card .acc-stack-av {
+  top: calc(50% + 6px);
+}
+.acc-stack-card.is-open .acc-stack-av {
+  top: 30px;
+}
+/* Perapian akhir tumpukan akun tanpa tali */
+.acc-dropdown-wrap.is-open {
+  margin-top: -14px;
+}
+
+.acc-detail-shell {
+  width: 72%;
+  margin: 0 auto;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.acc-stack {
+  gap: 0;
+  padding-top: 18px;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.acc-stack-card:first-child {
+  margin-top: 0;
+}
+/* ==========================================================================
+ * Redesign v1.6 — Halaman My Wallets (Kartu Slot Dompet Thumb-Notch)
+ * ========================================================================== */
+
+.hero-bottom-wallets {
+  justify-content: space-between;
+}
+.hero-tap-hint {
+  font-size: 0.7rem;
+  font-weight: 600;
+  opacity: 0.86;
+  white-space: nowrap;
+}
+
+.wallet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.wallet-hdr-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.wallet-add-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 9px 14px;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.wallet-add-btn:active {
+  transform: scale(0.95);
+}
+
+.wallet-total-banner {
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--bg-surface);
+  border: var(--surface-border);
+  box-shadow: var(--neo-raised-sm);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.wallet-total-amt {
+  font-size: 1.28rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+.wallet-count-pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+[data-theme='dark'] .wallet-count-pill {
+  color: var(--accent-pair);
+  background: color-mix(in srgb, var(--accent-pair) 16%, transparent);
+}
+
+.wallet-pill-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0;
+  scrollbar-width: none;
+}
+.wallet-pill-tabs::-webkit-scrollbar {
+  display: none;
+}
+.wallet-pill-tab {
+  flex: 0 0 auto;
+  border: var(--surface-border);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--neo-raised-sm);
+  transition: all 180ms var(--ease-open);
+}
+.wallet-pill-tab.is-active {
+  background: var(--accent);
+  color: #FFFFFF;
+  border-color: transparent;
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.wallet-owner-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.wallet-owner-pill {
+  border: var(--surface-border);
+  background: var(--bg-surface-alt);
+  color: var(--text-secondary);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 160ms var(--ease-open);
+}
+.wallet-owner-pill.is-active {
+  background: var(--text-primary);
+  color: var(--bg-app);
+  border-color: transparent;
+}
+
+.wallet-deck {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0 18px;
+}
+.wallet-slot {
+  position: relative;
+  margin-top: -18px;
+  filter: drop-shadow(0 -2px 6px rgba(0, 0, 0, 0.14)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.16));
+  transition: margin var(--anim-open) var(--ease-open), transform var(--anim-open) var(--ease-open);
+}
+.wallet-slot:first-child {
+  margin-top: 0;
+}
+.wallet-slot.is-open {
+  margin-top: -6px;
+  margin-bottom: 12px;
+  transform: translateY(-2px);
+}
+.wallet-slot.is-open + .wallet-slot {
+  margin-top: 4px;
+}
+
+[data-style='minimal'] .wallet-slot {
+  filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.08));
+}
+[data-style='clay'] .wallet-slot {
+  filter: drop-shadow(0 -3px 8px rgba(0, 0, 0, 0.16)) drop-shadow(0 12px 18px rgba(0, 0, 0, 0.2));
+}
+[data-style='glass'] .wallet-slot {
+  filter: drop-shadow(0 -2px 8px rgba(0, 0, 0, 0.18));
+}
+[data-style='neo'] .wallet-slot {
+  filter: drop-shadow(0 -2px 4px rgba(255, 255, 255, 0.18)) drop-shadow(0 10px 16px rgba(0, 0, 0, 0.22));
+}
+
+.wallet-cap-svg {
+  display: block;
+  width: 100%;
+  height: 22px;
+  margin-bottom: -1px;
+}
+.wallet-body {
+  position: relative;
+  border-radius: 0 0 22px 22px;
+  padding: 4px 16px 26px;
+  color: #FFFFFF;
+  cursor: pointer;
+  overflow: hidden;
+}
+.wallet-slot:last-child .wallet-body,
+.wallet-slot.is-open .wallet-body {
+  padding-bottom: 16px;
+}
+.wallet-body::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+[data-style='clay'] .wallet-body::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.18) 100%);
+  box-shadow: inset 0 -6px 12px rgba(0, 0, 0, 0.16);
+}
+[data-style='glass'] .wallet-body::before {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.06) 50%, rgba(0, 0, 0, 0.12) 100%);
+}
+[data-style='neo'] .wallet-body::before {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.16) 0%, rgba(0, 0, 0, 0.14) 100%);
+}
+[data-style='minimal'] .wallet-body::before {
+  background: transparent;
+}
+
+.wallet-main-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.wallet-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.wallet-logo-badge {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 3px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+}
+.wallet-logo-badge .neo-account-logo-badge {
+  width: 100% !important;
+  height: 100% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+.wallet-logo-badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.wallet-info {
+  min-width: 0;
+}
+.wallet-name {
+  font-size: 0.92rem;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wallet-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  opacity: 0.9;
+  font-weight: 600;
+}
+.wallet-owner-dot {
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  font-size: 0.58rem;
+  font-weight: 800;
+  display: inline-grid;
+  place-items: center;
+  color: #FFFFFF;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+}
+.wallet-right {
+  text-align: right;
+  flex: 0 0 auto;
+}
+.wallet-bal {
+  font-size: 0.92rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.wallet-type-tag {
+  font-size: 0.64rem;
+  opacity: 0.84;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.wallet-expand {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows var(--anim-close) var(--ease-close), opacity 130ms var(--ease-close);
+}
+.wallet-slot.is-open .wallet-expand {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows var(--anim-open) var(--ease-open), opacity 220ms var(--ease-open) 60ms;
+}
+.wallet-expand-inner {
+  overflow: hidden;
+}
+.wallet-expand-content {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.34);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.wallet-stats-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.wallet-stat {
+  background: rgba(0, 0, 0, 0.18);
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+.wallet-stat-label {
+  font-size: 0.64rem;
+  opacity: 0.82;
+}
+.wallet-stat-val {
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-top: 2px;
+}
+.wallet-actions-row {
+  display: flex;
+  gap: 8px;
+}
+.wallet-btn-detail {
+  flex: 1;
+  border: none;
+  background: #FFFFFF;
+  color: #111827;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+}
+.wallet-btn-detail:active {
+  transform: scale(0.97);
+}
+.wallet-empty {
+  background: var(--bg-surface);
+  border: 1px dashed color-mix(in srgb, var(--accent) 32%, transparent);
+  border-radius: 22px;
+  padding: 28px 18px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+}
+/* ==========================================================================
+ * Redesign v1.6 — My Wallets Clean Header & Fast Search
+ * ========================================================================== */
+
+.wallet-clean-shell {
+  gap: 14px;
+}
+.wallet-clean-hero {
+  padding: 2px 2px 4px;
+}
+.wallet-clean-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.wallet-clean-amount {
+  margin-top: 2px;
+  font-size: clamp(1.85rem, 8vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+.wallet-section-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.wallet-section-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.wallet-search-box {
+  flex: 1;
+  min-width: 170px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: var(--surface-border);
+  box-shadow: var(--neo-inset-sm);
+  color: var(--text-secondary);
+}
+.wallet-search-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.wallet-search-input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.8;
+}
+/* ==========================================================================
+ * Redesign v1.6 — Jam + Switch Tema Terpadu (Micro-Action & Morph)
+ * ========================================================================== */
+
+.clock-theme-btn {
+  margin-top: 6px;
+  padding: 5px 11px 5px 6px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, rgba(128, 128, 128, 0.2));
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--neo-raised-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: transform 180ms var(--ease-open), box-shadow 220ms var(--ease-open), border-color 220ms var(--ease-open);
+}
+.clock-theme-btn:hover {
+  border-color: color-mix(in srgb, var(--accent) 44%, transparent);
+}
+.clock-theme-btn:active {
+  transform: scale(0.94);
+  box-shadow: var(--neo-inset-sm);
+}
+
+.clock-orb {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  transition: background 320ms var(--ease-open), box-shadow 320ms var(--ease-open);
+}
+.clock-theme-btn.is-light .clock-orb {
+  background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%);
+  color: #78350F;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.42);
+}
+.clock-theme-btn.is-dark .clock-orb {
+  background: linear-gradient(135deg, #312E81 0%, #0F172A 100%);
+  color: #FDE047;
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.42);
+}
+
+.orb-sun,
+.orb-moon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.clock-theme-btn.is-light .orb-sun {
+  animation: mm2OrbMorphIn 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.clock-theme-btn.is-light .orb-moon {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.3);
+}
+.clock-theme-btn.is-dark .orb-moon {
+  animation: mm2OrbMorphIn 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.clock-theme-btn.is-dark .orb-sun {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.3);
+}
+
+@keyframes mm2OrbMorphIn {
+  0% {
+    opacity: 0;
+    transform: rotate(-110deg) scale(0.32);
+  }
+  65% {
+    opacity: 1;
+    transform: rotate(10deg) scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+/* ==========================================================================
+ * Redesign v1.6 — Polish Header Beranda (Jam = Tanggal, Nama User, LED Popover)
+ * ========================================================================== */
+
+.clock-date-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  margin-top: 6px;
+}
+.clock-date-stack .clock-theme-btn {
+  margin-top: 0;
+  width: 100%;
+  justify-content: center;
+}
+.clock-date-text {
+  margin-top: 4px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.header-actions-anchor {
+  position: relative;
+}
+.header-user-btn {
+  min-height: var(--touch-min);
+  padding: 0 12px;
+  border: var(--surface-border);
+  border-radius: var(--radius-squircle);
+  background: var(--bg-surface);
+  box-shadow: var(--neo-raised-sm);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: box-shadow 0.14s ease, transform 0.14s ease;
+}
+.header-user-btn:active {
+  box-shadow: var(--neo-inset-sm);
+  transform: scale(0.96);
+}
+
+.led-popover-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  border: var(--surface-border);
+  box-shadow: var(--neo-raised);
+  backdrop-filter: var(--surface-backdrop);
+  -webkit-backdrop-filter: var(--surface-backdrop);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: mm2LedDrop 220ms var(--ease-open) both;
+}
+@keyframes mm2LedDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+/* Panel LED mini 1 baris sejajar di bawah 3 tombol header kanan */
+.led-popover-panel.is-compact {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px 6px 10px;
+  border-radius: 14px;
+}
+.led-compact-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.led-compact-btn {
+  min-height: 28px !important;
+  padding: 0 9px !important;
+  font-size: 0.7rem !important;
+  gap: 4px !important;
+  flex: 0 0 auto;
+}
+/* ==========================================================================
+ * Redesign v1.6 — Tx Stack Card Tenang & Menyatu dengan Tema
+ * ========================================================================== */
+
+.tx-stack-card {
+  background: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+  border: var(--surface-border) !important;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+}
+[data-style='glass'] .tx-stack-card {
+  background: color-mix(in srgb, var(--bg-surface) 84%, transparent) !important;
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+}
+
+/* Warna semantik diredam agar selaras dengan tema aktif (Light & Dark) */
+.tx-stack-card.is-expense {
+  --tx-accent: color-mix(in srgb, #DC2626 62%, var(--text-secondary));
+  --tx-badge-bg: color-mix(in srgb, #DC2626 11%, var(--bg-surface-alt));
+}
+.tx-stack-card.is-income {
+  --tx-accent: color-mix(in srgb, #059669 62%, var(--text-secondary));
+  --tx-badge-bg: color-mix(in srgb, #059669 11%, var(--bg-surface-alt));
+}
+.tx-stack-card.is-transfer {
+  --tx-accent: color-mix(in srgb, #2563EB 60%, var(--text-secondary));
+  --tx-badge-bg: color-mix(in srgb, #2563EB 11%, var(--bg-surface-alt));
+}
+.tx-stack-card.is-adjust {
+  --tx-accent: color-mix(in srgb, #EA580C 62%, var(--text-secondary));
+  --tx-badge-bg: color-mix(in srgb, #EA580C 12%, var(--bg-surface-alt));
+}
+
+.tx-stack-amt-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.tx-type-badge {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  background: var(--tx-badge-bg);
+  color: var(--tx-accent);
+  border: 1px solid color-mix(in srgb, var(--tx-accent) 18%, transparent);
+}
+.tx-type-badge svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+.tx-stack-card .tx-stack-amt {
+  color: var(--text-primary);
+}
+.tx-stack-card .tx-stack-owner {
+  background: color-mix(in srgb, var(--accent) 88%, var(--text-primary));
+  border-color: var(--bg-surface);
+}
+.tx-stack-card .tx-stack-detail-box {
+  border-top-color: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+/* Ikon jenis transaksi di depan logo akun — sejajar rapi tanpa menutupi */
+.tx-stack-badges.is-spaced {
+  width: auto;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.tx-type-badge.is-lead {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 9px;
+}
+.tx-type-badge.is-lead svg {
+  width: 14px;
+  height: 14px;
+}
+.tx-stack-badges.is-spaced .tx-stack-acc-icon {
+  position: relative;
+  margin-left: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.tx-stack-badges.is-spaced .tx-stack-owner {
+  right: -3px;
+  bottom: -3px;
+  width: 15px;
+  height: 15px;
+  font-size: 0.54rem;
 }
